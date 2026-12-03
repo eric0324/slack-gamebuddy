@@ -342,6 +342,49 @@ describe('spyfall/win-condition: 勝負與結束公開', () => {
   });
 });
 
+// 上一局結束後在同頻道再開一局 (再來一局或 new)，n 人加入後開始
+const nextGame = (prev: SState, n: number, r: () => number = rng, how: 'rematch' | 'new' = 'rematch') =>
+  run(
+    [
+      { type: how, user: 'p1', channel: 'C1' },
+      ...Array.from({ length: n - 1 }, (_, i) => ({ type: 'join', user: `p${i + 2}` }) as SAction),
+      { type: 'start', user: 'p1' },
+    ],
+    prev,
+    r,
+  );
+const spies = (s: SState) => s.players.filter((p) => p.role === 'spy').map((p) => p.id);
+const finish = (s: SState) => run([{ type: 'guess', user: spies(s)[0], location: '???' }], s).state;
+
+describe('spyfall/setup: 選間諜的公平規則', () => {
+  it('上一局的間諜不會連續當', () => {
+    const first = started(4).state;
+    expect(spies(first)).toEqual(['p4']);
+    const second = nextGame(finish(first), 4).state;
+    expect(spies(second)).toHaveLength(1);
+    expect(spies(second)).not.toContain('p4');
+  });
+
+  it('用 new 在同頻道開下一局也一樣', () => {
+    const second = nextGame(finish(started(4).state), 4, rng, 'new').state;
+    expect(spies(second)).not.toContain('p4');
+  });
+
+  it('雙間諜之後，兩位都不會連續當', () => {
+    const first = started(8, () => 0.1).state;
+    expect(spies(first)).toHaveLength(2);
+    for (const r of [0, 0.1, 0.5, 0.99999]) {
+      const second = nextGame(finish(first), 8, () => r).state;
+      for (const id of spies(first)) expect(spies(second)).not.toContain(id);
+    }
+  });
+
+  it('隔一局可以再當', () => {
+    const second = finish(nextGame(finish(started(4).state), 4).state);
+    expect(spies(nextGame(second, 4).state)).toEqual(['p4']);
+  });
+});
+
 // rng 固定為 0：p1 (真人) 是間諜、地點是公司尾牙、p1 先提問
 const zero = () => 0;
 const withBots = (bots = 3) => run([{ type: 'addBot', user: 'p1', count: bots }, { type: 'start', user: 'p1' }], lobbyWith(1).state, zero);

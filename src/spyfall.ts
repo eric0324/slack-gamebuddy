@@ -14,6 +14,9 @@ const REMIND_MS = 60_000;
 const STEP_MS = 40_000;
 const VOTE_MS = 60_000;
 const GUESS_MS = 60_000;
+const TWIST_RATE = 0.3; // 雙間諜、糊塗蛋、情報員各自出現的機率
+const DOUBLE_SPY_MIN = 7;
+const TWIST_MIN = 5;
 const BOT_CHAIN_LIMIT = 20; // bot 連續互問的上限，超過就改成等計時，避免無限接力
 
 export type SPhase = 'lobby' | 'qa' | 'vote' | 'pkSpeech' | 'pkVote' | 'lastGuess' | 'ended';
@@ -41,6 +44,7 @@ export interface SState {
   speakers: string[];
   speaker?: string;
   usedAnswers: Record<string, string[]>;
+  lastSpies: string[]; // 同頻道上一局的間諜，這局不會再當
   timers: { step?: number; remind?: number; total?: number };
   lang?: Lang;
 }
@@ -86,22 +90,22 @@ const DATA: Record<Lang, { locations: typeof LOCATIONS; questions: string[]; spy
 };
 const data = (s: SState) => DATA[s.lang ?? 'zh-TW'];
 
-// 發牌：隨機一位間諜、抽一個地點，平民依序拿角色 (人比角色多時重複)
+// 發牌：決定間諜人數、選間諜 (排除上一局的間諜)、抽一個地點，平民依序拿角色 (人比角色多時重複)
 function deal(c: Ctx) {
   const s = c.s;
-  const spyIndex = Math.floor(c.rng() * s.players.length);
+  const n = s.players.length;
+  const spyCount = n >= DOUBLE_SPY_MIN && c.rng() < TWIST_RATE ? 2 : 1;
+  const candidates = s.players.filter((p) => !s.lastSpies.includes(p.id));
+  for (let i = 0; i < spyCount; i++) candidates.splice(Math.floor(c.rng() * candidates.length), 1)[0].role = 'spy';
   const location = pick(data(s).locations, c.rng);
   const jobs = shuffle(location.roles, c.rng);
   s.location = location.name;
   let k = 0;
-  s.players.forEach((p, i) => {
-    if (i === spyIndex) {
-      p.role = 'spy';
-    } else {
-      p.role = 'civilian';
-      p.job = jobs[k++ % jobs.length];
-    }
-  });
+  for (const p of s.players) {
+    if (p.role === 'spy') continue;
+    p.role = 'civilian';
+    p.job = jobs[k++ % jobs.length];
+  }
   c.events.push({
     type: 'announce',
     text: tx(s.lang, 'start', { players: s.players.map((p) => mention(p.id)).join(' '), n: s.players.length }),
@@ -463,6 +467,7 @@ function createLobby(prev: SState | undefined, host: string, channel: string): R
     voters: [],
     speakers: [],
     usedAnswers: {},
+    lastSpies: prev?.players.some((p) => p.role === 'spy') ? prev.players.filter((p) => p.role === 'spy').map((p) => p.id) : (prev?.lastSpies ?? []),
     timers: {},
   };
   return { state: created, events: [lobbyEvent(TITLE, created)] };
