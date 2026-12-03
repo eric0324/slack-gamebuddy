@@ -25,7 +25,9 @@ export interface SPlayer {
   id: string;
   alive: boolean;
   role?: 'spy' | 'civilian';
-  job?: string; // 平民的角色
+  job?: string; // 平民的角色 (糊塗蛋是假地點的角色)
+  twist?: 'confused' | 'informant'; // 特殊身分，都算平民陣營
+  fakeLocation?: string; // 糊塗蛋拿到的假地點
 }
 
 export interface SState {
@@ -107,6 +109,7 @@ function deal(c: Ctx) {
     p.role = 'civilian';
     p.job = jobs[k++ % jobs.length];
   }
+  const hints = dealTwists(c, location.name);
   c.events.push({
     type: 'announce',
     text: tx(s.lang, 'start', {
@@ -122,9 +125,34 @@ function deal(c: Ctx) {
     const text =
       p.role === 'spy'
         ? tx(s.lang, 'spyDm', { list }) + (n >= DOUBLE_SPY_MIN ? tx(s.lang, 'maybeMoreSpies') : '')
-        : tx(s.lang, 'civilianDm', { location: s.location!, job: p.job! });
+        : tx(s.lang, 'civilianDm', { location: p.fakeLocation ?? s.location!, job: p.job! }) + (hints[p.id] ?? '');
     c.events.push({ type: 'dm', to: p.id, text });
   }
+}
+
+// 特殊身分：糊塗蛋 (假地點＋假角色)、情報員 (知道間諜是兩人其中之一)，各自依機率從平民中選
+// 回傳情報員要多收到的私訊內容
+function dealTwists(c: Ctx, location: string): Record<string, string> {
+  const s = c.s;
+  const hints: Record<string, string> = {};
+  if (s.players.length < TWIST_MIN) return hints;
+  const plain = () => s.players.filter((p) => p.role === 'civilian' && !p.twist);
+  if (c.rng() < TWIST_RATE) {
+    const p = pick(plain(), c.rng);
+    const fake = pick(data(s).locations.filter((l) => l.name !== location), c.rng);
+    p.twist = 'confused';
+    p.fakeLocation = fake.name;
+    p.job = pick(fake.roles, c.rng);
+  }
+  if (c.rng() < TWIST_RATE) {
+    const p = pick(plain(), c.rng);
+    p.twist = 'informant';
+    const spy = pick(spiesOf(s), c.rng);
+    const other = pick(s.players.filter((q) => q.id !== p.id && q.role !== 'spy'), c.rng).id;
+    const [a, b] = shuffle([spy, other], c.rng).map(mention);
+    hints[p.id] = tx(s.lang, 'informantLine', { a, b });
+  }
+  return hints;
 }
 
 function startTimer(c: Ctx, ms: number): number {
@@ -192,7 +220,8 @@ function ask(c: Ctx, target: string) {
 function botAnswer(c: Ctx, id: string) {
   const s = c.s;
   const me = s.players.find((p) => p.id === id)!;
-  const pool = me.role === 'spy' ? data(s).spyAnswers : data(s).locations.find((l) => l.name === s.location)!.hints;
+  const where = me.fakeLocation ?? s.location; // 糊塗蛋用假地點回答
+  const pool = me.role === 'spy' ? data(s).spyAnswers : data(s).locations.find((l) => l.name === where)!.hints;
   const used = (s.usedAnswers[id] ??= []);
   const fresh = pool.filter((h) => !used.includes(h));
   const line = pick(fresh.length ? fresh : pool, c.rng);
@@ -352,7 +381,10 @@ function endGame(c: Ctx, winner: 'spy' | 'civilian', gif?: GifKey) {
   const title = tx(s.lang, winner === 'civilian' ? 'civilianWin' : 'spyWin');
   const roster = s.players
     .filter((p) => p.role === 'civilian')
-    .map((p) => tx(s.lang, 'rosterLine', { who: mention(p.id), job: p.job! }))
+    .map((p) => {
+      const args = { who: mention(p.id), job: p.job!, fake: p.fakeLocation ?? '' };
+      return tx(s.lang, p.twist === 'confused' ? 'rosterConfused' : p.twist === 'informant' ? 'rosterInformant' : 'rosterLine', args);
+    })
     .join('\n');
   c.events.push({ type: 'result', players: s.players.map((p) => p.id), winners: s.players.filter((p) => (p.role === 'spy') === (winner === 'spy')).map((p) => p.id) });
   c.events.push(
