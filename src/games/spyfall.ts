@@ -13,6 +13,7 @@ const HELP = [
   '• `/game spyfall vote`：結束提問，直接投票 (房主)',
   '• `/game spyfall cancel`：取消遊戲 (房主)',
   '• `/game spyfall guess <地點>`：間諜猜地點 (提問期間一次，或被指控後 60 秒內)',
+  '特殊身分 (每局隨機出現，開局不公開)：5 人以上可能有😵糊塗蛋 (拿到假地點，自己不知道) 和🔎情報員 (知道間諜是兩人其中之一)；7 人以上可能有 2 位間諜。上一局的間諜這局不會再當間諜。',
   `📖 完整說明：<${WIKI}|wiki>`,
 ].join('\n');
 
@@ -26,6 +27,7 @@ const HELP_EN = [
   '• `/game spyfall vote`: end questioning and vote now (host)',
   '• `/game spyfall cancel`: cancel the game (host)',
   '• `/game spyfall guess <location>`: the spy guesses the location (once during questioning, or within 60 sec after being accused)',
+  "Special roles (random each game, not announced): with 5+ players there may be a 😵 Confused player (gets a fake location without knowing it) and a 🔎 Informant (knows the spy is one of two players); with 7+ players there may be 2 spies. Last game's spy won't be the spy again this game.",
   `📖 Full guide: <${WIKI}|wiki>`,
 ].join('\n');
 
