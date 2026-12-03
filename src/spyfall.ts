@@ -36,6 +36,7 @@ export interface SState {
   players: SPlayer[];
   location?: string;
   winner?: 'spy' | 'civilian';
+  accused?: string; // 被指控的間諜，只有他能在 lastGuess 猜
   timerSeq: number;
   qa?: { step: 'choose' | 'answer'; asker: string; target?: string; lastAsker?: string };
   votes: Record<string, string>;
@@ -108,13 +109,20 @@ function deal(c: Ctx) {
   }
   c.events.push({
     type: 'announce',
-    text: tx(s.lang, 'start', { players: s.players.map((p) => mention(p.id)).join(' '), n: s.players.length }),
+    text: tx(s.lang, 'start', {
+      players: s.players.map((p) => mention(p.id)).join(' '),
+      n,
+      spies: tx(s.lang, n >= DOUBLE_SPY_MIN ? 'spies2' : 'spies1'),
+      twists: n >= TWIST_MIN ? tx(s.lang, 'twists') : '',
+    }),
     gif: 'start',
   });
   const list = data(s).locations.map((l) => l.name).join(tx(s.lang, 'sep'));
   for (const p of s.players) {
     const text =
-      p.role === 'spy' ? tx(s.lang, 'spyDm', { list }) : tx(s.lang, 'civilianDm', { location: s.location!, job: p.job! });
+      p.role === 'spy'
+        ? tx(s.lang, 'spyDm', { list }) + (n >= DOUBLE_SPY_MIN ? tx(s.lang, 'maybeMoreSpies') : '')
+        : tx(s.lang, 'civilianDm', { location: s.location!, job: p.job! });
     c.events.push({ type: 'dm', to: p.id, text });
   }
 }
@@ -202,8 +210,7 @@ function nextBotAction(s: SState, rng: Rng): GameAction | null {
     }
   }
   if (s.phase === 'pkSpeech' && s.speaker && isBot(s.speaker)) return { type: 'endSpeech', user: s.speaker };
-  const spy = s.players.find((p) => p.role === 'spy');
-  if (s.phase === 'lastGuess' && spy && isBot(spy.id)) return { type: 'guess', user: spy.id, location: pick(data(s).locations, rng).name };
+  if (s.phase === 'lastGuess' && s.accused && isBot(s.accused)) return { type: 'guess', user: s.accused, location: pick(data(s).locations, rng).name };
   return null;
 }
 
@@ -306,6 +313,7 @@ function accuse(c: Ctx, id: string) {
     return;
   }
   s.phase = 'lastGuess';
+  s.accused = id;
   s.timers = {};
   c.events.push({
     type: 'announce',
@@ -319,11 +327,13 @@ const normalize = (text: string) => text.trim().toLowerCase();
 // 英文地點名稱有空白，比對時忽略空白和標點
 const sameLocation = (s: SState, a: string, b: string) =>
   s.lang === 'en' ? a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '') : normalize(a) === normalize(b);
-const spyOf = (s: SState) => s.players.find((p) => p.role === 'spy')!.id;
+const spiesOf = (s: SState) => s.players.filter((p) => p.role === 'spy').map((p) => p.id);
+// 現在可以猜地點的人：提問中是任何一位間諜，被指控後只有被指控的間諜
+const canGuess = (s: SState, user: string) => (s.phase === 'qa' && spiesOf(s).includes(user)) || (s.phase === 'lastGuess' && s.accused === user);
 
-function finishGuess(c: Ctx, location: string | undefined) {
+function finishGuess(c: Ctx, guesser: string, location: string | undefined) {
   const s = c.s;
-  const spy = mention(spyOf(s));
+  const spy = mention(guesser);
   const hit = location !== undefined && sameLocation(s, location, s.location!);
   let text: string;
   if (location === undefined) text = tx(s.lang, 'noGuess', { spy });
@@ -348,7 +358,7 @@ function endGame(c: Ctx, winner: 'spy' | 'civilian', gif?: GifKey) {
   c.events.push(
     {
       type: 'announce',
-      text: tx(s.lang, 'end', { title, location: s.location!, spy: mention(spyOf(s)), roster }),
+      text: tx(s.lang, 'end', { title, location: s.location!, spy: spiesOf(s).map(mention).join(tx(s.lang, 'sep')), roster }),
       gif: gif ?? (winner === 'civilian' ? 'goodWin' : 'wolvesWin'),
     },
     { type: 'prompt', kind: 'rematch', audience: 'channel', text: '要再來一局嗎？', options: [{ value: 'rematch', label: '再來一局' }] },
@@ -422,15 +432,15 @@ function handle(c: Ctx, action: GameAction): boolean {
       return true;
     }
     case 'guess': {
-      if ((s.phase !== 'qa' && s.phase !== 'lastGuess') || action.user !== spyOf(s)) return reply(c, action.user, tx(s.lang, 'cannotGuess'));
-      finishGuess(c, action.location);
+      if (!canGuess(s, action.user)) return reply(c, action.user, tx(s.lang, 'cannotGuess'));
+      finishGuess(c, action.user, action.location);
       return true;
     }
     case 'timeout': {
       if (action.id !== s.timers.step && action.id !== s.timers.remind && action.id !== s.timers.total) return false;
       if (s.phase === 'vote' || s.phase === 'pkVote') endVote(c);
       else if (s.phase === 'pkSpeech') nextSpeaker(c);
-      else if (s.phase === 'lastGuess') finishGuess(c, undefined);
+      else if (s.phase === 'lastGuess') finishGuess(c, s.accused!, undefined);
       else if (s.phase === 'qa' && action.id === s.timers.step) advance(c);
       else if (s.phase === 'qa' && action.id === s.timers.remind) {
         c.events.push({ type: 'announce', text: tx(s.lang, 'oneMinute') });
