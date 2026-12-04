@@ -92,8 +92,8 @@ function nextRound(c: Ctx) {
 
 function start(c: Ctx, user: string): boolean {
   const { s } = c;
+  if (s.phase !== 'lobby') return reply(c, user, t(s.lang, 'room.started'));
   if (user !== s.host) return reply(c, user, tx(s.lang, 'onlyHostStart'));
-  if (s.phase !== 'lobby') return false;
   if (s.players.length !== MAX_PLAYERS) return reply(c, user, tx(s.lang, 'needPlayers'));
   s.phase = 'setup';
   s.leader = c.rng() < 0.5 ? 0 : 1;
@@ -199,10 +199,17 @@ function handle(c: Ctx, action: RoomAction): boolean {
     case 'start':
       return start(c, action.user);
     case 'cancel': {
-      const inLobby = c.s.phase === 'lobby';
-      const cancelled = cancelGame(c, action.user);
-      if (cancelled && inLobby) c.events.unshift(lobbyEvent(COLOR_DUEL_TITLE, c.s));
-      return cancelled;
+      const { s } = c;
+      if (s.phase === 'lobby') {
+        const cancelled = cancelGame(c, action.user);
+        if (cancelled) c.events.unshift(lobbyEvent(COLOR_DUEL_TITLE, s));
+        return cancelled;
+      }
+      if (!isPlayer(s, action.user)) return reply(c, action.user, tx(s.lang, 'notPlayer'));
+      s.phase = 'ended';
+      s.leadCard = undefined;
+      announce(c, tx(s.lang, 'cancelled', { player: mention(action.user) }));
+      return true;
     }
     case 'addBot':
     case 'removeBot':

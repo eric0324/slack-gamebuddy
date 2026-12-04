@@ -2701,12 +2701,17 @@ describe('Slack：色階對決', () => {
     await click('lobbyOpen', 'colorduel', 'U1');
     const room = calls.find((call) => call.method === 'chat.postMessage')!;
     expect(room.args.text).toContain('色階對決');
+    expect(room.args.text).toContain(`https://github.com/eric0324/slack-gamebuddy#${encodeURIComponent('色階對決規則')}`);
     expect(buttonsOf(room).map((b: { value: string }) => b.value)).toEqual(['C1|join', 'C1|leave', 'C1|start']);
     await click('join', 'join', 'U2');
     await click('start', 'start', 'U1');
 
     const root = calls.find((call) => call.method === 'chat.postMessage' && call.args.text.includes('色階對決開始'))!;
     expect(root.args.thread_ts).toBeUndefined();
+    await click('start', 'start', 'U2');
+    expect(calls.at(-1)).toMatchObject({
+      method: 'chat.postEphemeral', args: { user: 'U2', text: '遊戲已經開始了。' },
+    });
     await host.game(channel, 'U1', 'U1', 'colorduel hand');
     const setupButton = privateButtons('U1').at(-1)!;
     await host.button(setupButton.action_id, setupButton.value, 'U1', 'U1', 'TRIGGER');
@@ -2742,11 +2747,44 @@ describe('Slack：色階對決', () => {
     expect(host.state('colorduel', channel)?.players[0].hand).toEqual([]);
   });
 
+  it('開局後只能由玩家取消，並在串文公告及釋放頻道', async () => {
+    const { client, calls } = fakeClient();
+    const stats = new StatsStore(':memory:');
+    const host = new GameHost(client, { rng: () => 0, stats });
+    const channel = 'C1';
+    const game = (user: string, sub: string) => host.game(channel, user, user, `colorduel ${sub}`);
+    await game('U1', 'new');
+    await host.button('ww:join:0', 'C1|join', 'U2', 'U2');
+    await game('U1', 'start');
+    await game('U1', 'set 0 1 4 6 7');
+    await game('U2', 'set 0 0 1 4 6');
+    const lead = buttonsOf(calls.at(-1)!).at(-1)!;
+    await host.button(lead.action_id, lead.value, 'U1', 'U1');
+    const active = host.state('colorduel', channel);
+    expect(active?.phase).toBe('reply');
+
+    await game('U3', 'cancel');
+    expect(host.state('colorduel', channel)).toBe(active);
+    expect(calls.at(-1)).toMatchObject({
+      method: 'chat.postEphemeral', args: { user: 'U3', text: '你不在這一局。' },
+    });
+    await game('U2', 'cancel');
+    expect(calls.at(-1)).toMatchObject({
+      method: 'chat.postMessage', args: { thread_ts: '2', text: '🛑 <@U2> 已取消對局。' },
+    });
+    expect(host.state('colorduel', channel)).toMatchObject({ phase: 'ended', finished: false, leadCard: undefined });
+    expect(stats.summary(channel, 'U1')).toEqual([]);
+    expect(stats.summary(channel, 'U2')).toEqual([]);
+    await game('U2', 'new');
+    expect(host.state('colorduel', channel)).toMatchObject({ phase: 'lobby', host: 'U2' });
+  });
+
   it('英文頻道的房間、配置和視窗使用英文', async () => {
     const { host, calls } = setup();
     const game = (user: string, text: string) => host.game('C1', user, user, text);
     await game('U1', 'lang en');
     await game('U1', 'colorduel new');
+    expect(calls.at(-1)?.args.text).toContain('https://github.com/eric0324/slack-gamebuddy#color-duel-rules');
     await host.button('ww:join:0', 'C1|join', 'U2', 'U2');
     await game('U1', 'colorduel start');
     expect(calls.some((call) => call.args.text?.includes('Color Duel begins!'))).toBe(true);

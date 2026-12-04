@@ -3,7 +3,8 @@ import { gameText } from '../index.js';
 
 export const tx = gameText({
   'zh-TW': {
-    start: '🔵 色階對決開始！{players}\n這則串文會記錄亮色、翻牌和比分。如需重新開啟私下操作，輸入 `/game colorduel hand`。',
+    start: '🔵 色階對決開始！{players}\n這則串文會記錄亮色、翻牌和比分。如需重新開啟私下操作，輸入 `/game colorduel hand`。任一玩家可用 `/game colorduel cancel` 取消對局。',
+    cancelled: '🛑 {player} 已取消對局。',
     setup: '請私下配置 5 個 0～7 的整數。每個數字可用兩次，總和最多 18。由小到大放進 🔵 🟣 🟡 🟣 🔵。',
     setupTitle: '配置五張牌',
     setupLabel: '輸入五個數字（例如 0 1 4 6 7）',
@@ -33,7 +34,8 @@ export const tx = gameText({
     draw: '🏁 五回合結束，雙方和局。',
   },
   en: {
-    start: '🔵 Color Duel begins! {players}\nColors, reveals, and scores will appear in this thread. Run `/game colorduel hand` to reopen your private controls.',
+    start: '🔵 Color Duel begins! {players}\nColors, reveals, and scores will appear in this thread. Run `/game colorduel hand` to reopen your private controls. Either player can cancel with `/game colorduel cancel`.',
+    cancelled: '🛑 {player} cancelled the match.',
     setup: 'Privately choose 5 integers from 0 to 7. Use each number at most twice, with a total of 18 or less. Your cards are sorted low to high into 🔵 🟣 🟡 🟣 🔵.',
     setupTitle: 'Set your five cards',
     setupLabel: 'Enter five numbers (e.g. 0 1 4 6 7)',

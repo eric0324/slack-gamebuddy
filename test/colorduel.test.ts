@@ -34,6 +34,19 @@ describe('色階對決', () => {
     expect(s.act({ type: 'start', user: 'U1' }).state.phase).toBe('setup');
   });
 
+  it('開局前只有房主能取消，開始配置後另一位玩家也可以取消', () => {
+    const lobby = setup();
+    lobby.act({ type: 'join', user: 'U2' });
+    expect(lobby.act({ type: 'cancel', user: 'U2' }).events).toEqual([
+      { type: 'ephemeral', to: 'U2', text: '只有房主可以取消遊戲。' },
+    ]);
+    expect(lobby.act({ type: 'cancel', user: 'U1' }).events[0]).toMatchObject({ type: 'lobby', open: false });
+    expect(lobby.state.phase).toBe('ended');
+
+    const s = start();
+    expect(s.act({ type: 'cancel', user: 'U2' }).state).toMatchObject({ phase: 'ended', finished: false });
+  });
+
   it.each(['0 1 2 3', '0 1 2 3 4 5', '0 0 0 1 2', '1 2 4 6 7', '0 1 2 3 8', '0 1 2 3 -1', '0 1 2 3 3.5', '0 1 2 3 4x'])('拒絕無效配置 %s，仍可以重試', (text) => {
     const s = start();
     const initial = s.state;

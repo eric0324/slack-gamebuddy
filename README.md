@@ -63,6 +63,16 @@ Pick a card privately. The leader shows its color to the channel, and the other 
 
 Use `/game colorduel hand` to reopen your private controls or `/game colorduel set 0 1 4 6 7` to submit your setup without the form.
 
+The host can cancel the room with `/game colorduel cancel` before the game starts. Once the game starts, either player can use the same command to cancel. Cancelled matches do not count toward stats.
+
+## 色階對決規則
+
+輸入 `/game colorduel new` 開房。兩位玩家到齊後，由房主開始。每人私下選五個 0～7 的整數，每個數字最多用兩次，總和最多 18。系統會把數字由小到大排成 🔵 🟣 🟡 🟣 🔵。第一回合隨機決定先手，之後每回合交換先手。
+
+先手私下選一張牌，公開該牌的顏色。後手看到顏色後再選牌。系統在開局公告的串文翻開兩張牌，兩張牌用完即移除。數字較大的一方得 1 分，同值雙方都不得分。五回合後，總分較高者勝，平分為和局。
+
+輸入 `/game colorduel hand` 可重新開啟私下操作面板，也可輸入 `/game colorduel set 0 1 4 6 7` 直接提交配置。開局前只有房主能用 `/game colorduel cancel` 取消，開局後任一玩家皆可取消。取消的對局不計入戰績。
+
 ## Create the Slack app
 
 1. Go to <https://api.slack.com/apps>, press **Create New App → From an app manifest**, choose your workspace and paste this manifest:

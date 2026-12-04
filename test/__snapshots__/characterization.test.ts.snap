@@ -1204,7 +1204,7 @@ exports[`重構安全網 > 每款遊戲的指令說明 1`] = `
 • \`/game colorduel new\` ：開房，兩位真人加入後由房主開始
 • \`/game colorduel hand\` ：私下開啟配置或出牌面板
 • \`/game colorduel set 0 1 4 6 7\` ：私下提交配置（也可用視窗）
-• \`/game colorduel cancel\` ：取消遊戲（房主）
+• \`/game colorduel cancel\` ：開局前由房主取消，開局後任一玩家皆可取消
 五個 0～7 的整數、每個最多用兩次、總和最多 18。由小到大對應 🔵 🟣 🟡 🟣 🔵。先手只亮色，後手出牌後一起翻開比大小，每回合交換先手。",
   "coup": "*政變指令*
 • \`/game coup new\` ：開房 (任何人)
