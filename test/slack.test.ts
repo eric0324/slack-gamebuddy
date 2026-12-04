@@ -26,6 +26,7 @@ import { parseTabooCommand } from '../src/games/taboo.js';
 import { TABOO_CARDS } from '../src/tabooCards.js';
 import { parseSushiGoCommand } from '../src/games/sushigo.js';
 import { parseMemeCommand } from '../src/games/meme.js';
+import { CELEBRITY_QUESTIONS } from '../src/celebrityQuestions.js';
 
 type Call = { method: string; args: Record<string, any> };
 
@@ -1090,13 +1091,13 @@ describe('game-commands: 花火', () => {
 
 describe('game-commands: 遊戲大廳', () => {
   const lastEph = (calls: Call[]) => calls.filter((c) => c.method === 'chat.postEphemeral').at(-1)!.args;
-  const KINDS = ['werewolf', 'undercover', 'spyfall', 'avalon', 'codenames', 'liarsdice', 'justone', 'coup', 'hanabi', 'wavelength', 'decrypto', 'wavecoop', 'insider', 'skull', 'nimmt', 'loveletter', 'cockroach', 'chameleon', 'nothanks', 'taboo', 'sushigo', 'meme', 'herd', 'kittens', 'criminal', 'wager', 'incan', 'dixit', 'citadels', 'emoji', 'crew', 'saboteur', 'forsale', 'machikoro', 'splendor', 'deception', 'sameword', 'sync', 'math'];
+  const KINDS = ['werewolf', 'undercover', 'spyfall', 'avalon', 'codenames', 'liarsdice', 'justone', 'coup', 'hanabi', 'wavelength', 'decrypto', 'wavecoop', 'insider', 'skull', 'nimmt', 'loveletter', 'cockroach', 'chameleon', 'nothanks', 'taboo', 'sushigo', 'meme', 'herd', 'kittens', 'criminal', 'wager', 'incan', 'dixit', 'citadels', 'emoji', 'crew', 'saboteur', 'forsale', 'machikoro', 'splendor', 'deception', 'sameword', 'sync', 'math', 'celebrity'];
 
   const TABS = ['deduction', 'bluff', 'party', 'team', 'coop', 'strategy'];
   const TAB_GAMES: Record<string, string[]> = {
     deduction: ['werewolf', 'undercover', 'spyfall', 'avalon', 'insider', 'chameleon', 'saboteur', 'deception'],
     bluff: ['liarsdice', 'coup', 'skull', 'loveletter', 'cockroach', 'criminal'],
-    party: ['meme', 'herd', 'wager', 'dixit', 'emoji', 'math'],
+    party: ['meme', 'herd', 'wager', 'dixit', 'emoji', 'math', 'celebrity'],
     team: ['codenames', 'wavelength', 'decrypto', 'taboo'],
     coop: ['justone', 'hanabi', 'wavecoop', 'crew', 'sameword', 'sync'],
     strategy: ['nimmt', 'nothanks', 'sushigo', 'kittens', 'incan', 'citadels', 'forsale', 'machikoro', 'splendor'],
@@ -2714,5 +2715,69 @@ describe('game-commands: 口算擂台', () => {
     }
     expect(st().phase).toBe('ended');
     expect(stats.summary('C1', 'U2')).toEqual([{ kind: 'math', games: 1, wins: 1, best: null }]);
+  });
+});
+
+describe('Slack：看圖猜名人', () => {
+  it('圖片區塊被拒絕時，仍可點圖片連結和作答', async () => {
+    const url = CELEBRITY_QUESTIONS[0].photo.url;
+    const { client, calls } = fakeClient({ badImage: url });
+    const host = new GameHost(client, { rng: () => 0.99999, setTimer: () => undefined });
+    await host.game('C1', 'U1', 'alice', 'celebrity new');
+    await host.game('C1', 'U1', 'alice', 'celebrity start 1');
+    const question = calls.at(-1)!;
+    expect(question.args.text).toContain(`<${url}|本題照片>`);
+    expect(buttonsOf(question)).toHaveLength(1);
+  });
+
+  it('送出圖片和作答視窗，接受別名，揭曉時附來源並記錄多人戰績', async () => {
+    const { client, calls } = fakeClient();
+    const stats = new StatsStore(':memory:');
+    const host = new GameHost(client, { rng: () => 0.99999, stats, setTimer: () => undefined });
+    const channel = 'C1';
+    const command = (user: string, sub: string) => host.game(channel, user, user, `celebrity ${sub}`);
+    const state = () => host.state('celebrity', channel)!;
+    const timeout = () => {
+      const action = { type: 'timeout', id: state().timers.phase };
+      return host.dispatchGame('celebrity', channel, action);
+    };
+
+    await command('U1', 'new');
+    await host.button('ww:join:0', 'C1|join', 'U2', 'U2');
+    await command('U1', 'start 2');
+    const [first, second] = CELEBRITY_QUESTIONS;
+    const question = calls.at(-1)!;
+    expect(question.method).toBe('chat.postMessage');
+    expect(question.args.text).not.toContain(first.name.en);
+    expect(question.args.blocks.filter((block: any) => block.type === 'image')).toEqual([
+      expect.objectContaining({ image_url: first.photo.url, alt_text: '本題照片' }),
+    ]);
+    const [button] = buttonsOf(question);
+    await host.button(button.action_id, button.value, 'U1', 'U1', 'TRIGGER');
+    const { callback_id, private_metadata } = calls.at(-1)!.args.view;
+    await host.modal(callback_id, private_metadata, 'U1', 'U1', ['泰勒·斯威夫特']);
+    expect(calls.at(-1)).toMatchObject({ method: 'chat.postEphemeral', args: { user: 'U1' } });
+    await command('U1', 'answer Taylor Swift');
+    expect(calls.at(-1)!.args.text).toContain('已經交過');
+    await command('U2', 'answer Lady Gaga');
+
+    const reveal = calls.at(-1)!;
+    expect(reveal.method).toBe('chat.update');
+    expect(reveal.args.text).toContain(first.name['zh-TW']);
+    expect(reveal.args.text).toContain(first.photo.author);
+    expect(reveal.args.text).toContain(first.photo.source);
+    expect(reveal.args.text).toContain(first.photo.licenseUrl);
+    expect(buttonsOf(reveal)).toHaveLength(0);
+    await timeout();
+    await host.modal(callback_id, private_metadata, 'U1', 'U1', ['Beyonce']);
+    expect(state().guesses).toHaveLength(0);
+    await command('U2', 'answer ＢＥＹＯＮＣＥ');
+    await timeout();
+    expect(calls.at(-1)!.args.text).toContain(second.name.en);
+    expect(state().players.map((p) => p.score)).toEqual([1, 1]);
+    await timeout();
+    for (const user of ['U1', 'U2']) {
+      expect(stats.summary(channel, user)).toEqual([{ kind: 'celebrity', games: 1, wins: 1, best: null }]);
+    }
   });
 });

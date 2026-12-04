@@ -409,13 +409,14 @@ export class GameHost {
     return action ? this.dispatch(channel, action) : Promise.resolve();
   }
 
-  // Slack 視窗送出：callback_id 是 `ww:<視窗種類>`，private_metadata 是遊戲頻道，texts 是各欄位依序的內容
-  modal(callbackId: string, channel: string, user: string, userName: string, texts: string[]): Promise<void> {
+  // Slack 視窗送出：private_metadata 帶遊戲頻道，視窗可附上回合等資訊
+  modal(callbackId: string, metadata: string, user: string, userName: string, texts: string[]): Promise<void> {
+    const [channel, context] = metadata.split('|');
     this.names.set(user, userName);
     const name = callbackId.replace(/^ww:/, '');
     const game = GAMES.find((g) => 'modals' in g && name in g.modals);
     if (!game) return Promise.resolve();
-    return this.dispatchGame(game.kind, channel, DEFS[game.kind].modals![name].action(user, texts));
+    return this.dispatchGame(game.kind, channel, DEFS[game.kind].modals![name].action(user, texts, context));
   }
 
   // `/game stats [@某人]`：這個頻道所有遊戲的戰績
@@ -575,7 +576,7 @@ export class GameHost {
             return await send(e.text, blocks);
           } catch (err) {
             console.error('[werewolf] image prompt failed', err);
-            const text = [e.text, ...e.images!.map((img) => `${img.title}. ${img.url}`)].join('\n');
+            const text = [e.text, ...e.images!.map((img) => img.linkFallback ? `<${img.url}|${img.title}>` : `${img.title}. ${img.url}`)].join('\n');
             return send(text, [{ type: 'section', text: { type: 'mrkdwn', text } }, ...actions]);
           }
         };
@@ -625,7 +626,7 @@ export class GameHost {
             view: {
               type: 'modal',
               callback_id: `ww:${e.kind}`,
-              private_metadata: channel,
+              private_metadata: e.context === undefined ? channel : `${channel}|${e.context}`,
               title: { type: 'plain_text', text: e.title },
               submit: { type: 'plain_text', text: t(this.gameLang(channel, kind), 'modal.submit') },
               close: { type: 'plain_text', text: t(this.gameLang(channel, kind), 'modal.cancel') },
@@ -657,7 +658,7 @@ export class GameHost {
         const lang = this.gameLang(channel, kind);
         const locales = kind === 'werewolf' ? CATALOG[0].locales : def?.locales; // 狼人殺的翻譯在大廳那一列
         const en = lang === 'en' ? locales?.en : undefined; // 英文 wiki 頁面是「<英文名稱>-Rules」
-        const rules = `${WIKI}/${encodeURI(en ? `${en.name.replaceAll(' ', '-')}-Rules` : `${title.replaceAll(' ', '-')}-遊戲規則`)}`;
+        const rules = def?.rulesUrls?.[lang] ?? `${WIKI}/${encodeURI(en ? `${en.name.replaceAll(' ', '-')}-Rules` : `${title.replaceAll(' ', '-')}-遊戲規則`)}`;
         const shown = lang === 'zh-TW' ? title : (locales?.[lang]?.name ?? `${title}${t(lang, 'lobby.untranslated')}`);
         const name = lang === 'zh-TW' && title.endsWith(')') ? `${title} ` : shown; // 名稱以括號結尾時補空白，例如「心電感應 (合作) 房間」
         const text = [

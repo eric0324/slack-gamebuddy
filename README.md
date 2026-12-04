@@ -43,6 +43,7 @@ Supported games:
 - **Same Word** (`/game sameword`): 3-10 players (no bots). Co-op word association: everyone writes a word in secret and reveals together, then keeps associating from last round's words until all of you write the same one.
 - **In Sync** (`/game sync`): 2-8 players (no bots). Co-op: 10 multiple-choice questions from 13 themes; everyone picks the answer most like them, reveal together and see how often you all pick the same.
 - **Math Duel** (`/game math`): 2-8 players (no bots). Race to do mental math: compare fractions or solve arithmetic on Easy to Hard, or calculus on Hell. Correct answers score 10 points plus a bonus for answering first.
+- **Guess the Celebrity** (`/game celebrity`): 1–8 players. Identify entertainers and political figures from 200 photos, using a name or a common alias.
 
 Type `/game` to open the game lobby (only you can see it). Switch categories with the buttons at the top (Hidden Roles, Bluffing, Party, Team vs Team, Co-op, Strategy) and press "Start a room" next to a game — no commands to memorize. The room announcement links to that game's rules. For games that support bots, the host can press "🤖 +" / "🤖 -" on the room announcement to add or remove bots.
 
@@ -53,6 +54,26 @@ Type `/game` to open the game lobby (only you can see it). Switch categories wit
 Type `/game stats [@someone]` for everyone's stats in the channel, and `/game rank [code]` for the leaderboard (by wins; co-op games by best score). Games with bots and cancelled games are not recorded.
 
 Rules and commands for every game are in the [wiki](https://github.com/eric0324/slack-gamebuddy/wiki) — [English](https://github.com/eric0324/slack-gamebuddy/wiki/English) / [繁體中文](https://github.com/eric0324/slack-gamebuddy/wiki/%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87).
+
+## Guess the Celebrity rules
+
+Open a room with `/game celebrity new`. Play solo or with up to eight players. Press Start for 10 rounds, or have the host enter `/game celebrity start 200` to play the entire question bank. The host can choose any number from 1 to 200.
+
+The 200-question bank includes 120 Taiwanese public figures and 80 from other parts of the world, including entertainers and politicians.
+
+Each round shows one photo and gives each player 25 seconds to answer privately. Press **Answer** or enter `/game celebrity answer <name>`. The game accepts names in Traditional Chinese and English, along with the aliases listed in the question bank. Each correct answer scores 1 point. Highest score wins, with tied leaders sharing the win. Multiplayer games count toward stats.
+
+Each reveal credits the photographer and links to the license, the Wikimedia Commons file, and the Wikidata entry. The host can stop the game with `/game celebrity cancel`.
+
+## 看圖猜名人規則
+
+輸入 `/game celebrity new` 開房，可以一個人玩，也可以邀請最多七人加入。按「開始」玩 10 題，或由房主輸入 `/game celebrity start 200` 玩完整題庫。回合數可指定 1～200 題，同一局不重複出題。
+
+200 題中收錄 120 位台灣名人和 80 位來自其他地區的名人，涵蓋藝人與政治人物。
+
+每回合顯示一張照片，玩家有 25 秒可以私下作答。按「作答」或輸入 `/game celebrity answer <名字>`，每題只能交一次。題庫接受中英文姓名與收錄的常見別名。答對一題得 1 分，最高分獲勝，同分並列。多人對局會計入戰績。
+
+揭曉時會附上照片作者、授權及 Wikimedia Commons 和 Wikidata 連結。房主可用 `/game celebrity cancel` 取消對局。
 
 ## Create the Slack app
 

@@ -567,6 +567,23 @@ exports[`重構安全網 > 大廳六個分類 1`] = `
       "type": "section",
     },
     {
+      "accessory": {
+        "action_id": "ww:lobbyOpen:39",
+        "text": {
+          "text": "開房",
+          "type": "plain_text",
+        },
+        "type": "button",
+        "value": "C1|celebrity",
+      },
+      "text": {
+        "text": "📸 *看圖猜名人* (\`celebrity\`) 1～8 人
+看照片猜台灣與世界各地的藝人和政治人物，答對得分",
+        "type": "mrkdwn",
+      },
+      "type": "section",
+    },
+    {
       "elements": [
         {
           "text": "看指令： \`/game <代號> help\` ｜📖 <https://github.com/eric0324/slack-gamebuddy/wiki|wiki>｜<https://github.com/eric0324/slack-gamebuddy/discussions|💬 社群討論>",
@@ -1147,6 +1164,12 @@ exports[`重構安全網 > 每款遊戲的指令說明 1`] = `
 • \`/game avalon cancel\` ：取消遊戲 (房主)
 選隊員、投票、出任務、刺殺都用按鈕
 📖 完整說明：<https://github.com/eric0324/slack-gamebuddy/wiki|wiki>",
+  "celebrity": "*看圖猜名人指令*
+• \`/game celebrity new\` 開房。
+• \`/game celebrity start [回合數]\` 由房主開局。預設 10 題，可指定 1～200 題。
+• 按「作答」或用 \`/game celebrity answer <名字>\` 私下交答案。每題 25 秒，只能答一次。
+• \`/game celebrity cancel\` 由房主取消遊戲。
+支援中英文姓名與常見別名。每答對一題得 1 分，最高分獲勝。",
   "chameleon": "*變色龍指令*
 • \`/game chameleon new\` ：開房 (任何人)
 • \`/game chameleon start\` ：開始遊戲，需要 3～8 位真人 (房主)
@@ -1517,6 +1540,7 @@ exports[`重構安全網 > 遊戲清單文字和預設大廳 1`] = `
 • 💞 *同詞相遇* (\`sameword\`)：3～10 人 (不支援 bot)，開房 \`/game sameword new\`
 • 🎯 *默契問答* (\`sync\`)：2～8 人 (不支援 bot)，開房 \`/game sync new\`
 • 🧮 *口算擂台* (\`math\`)：2～8 人 (不支援 bot)，開房 \`/game math new\`
+• 📸 *看圖猜名人* (\`celebrity\`)：1～8 人 (不支援 bot)，開房 \`/game celebrity new\`
 各遊戲的指令： \`/game <遊戲代號> help\` ，例如 \`/game liarsdice help\`
 📊 戰績： \`/game stats [@某人]\` ；排行榜： \`/game rank [遊戲代號]\`
 📖 完整說明：<https://github.com/eric0324/slack-gamebuddy/wiki|wiki>"
