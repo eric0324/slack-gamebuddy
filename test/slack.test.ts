@@ -926,6 +926,41 @@ describe('game-commands: 一字千金', () => {
     expect(host.state('justone', 'C1')!.card).toBe(3);
   });
 
+  async function justOneStarted(opts: { viewsFail?: boolean } = {}) {
+    const { client, calls } = fakeClient(opts);
+    const host = new GameHost(client, { rng: () => 0.99999, setTimer: () => {}, gifs: {} });
+    await host.game('C1', 'U1', 'alice', 'justone new');
+    for (const u of ['U2', 'U3']) await host.button('ww:join:0', 'C1|join', u, u);
+    await host.button('ww:start:2', 'C1|start', 'U1', 'alice');
+    return { host, calls };
+  }
+
+  it('按「給提示」開視窗，送出後收到提示；按「猜詞」開視窗，送出後公告猜對', async () => {
+    const { host, calls } = await justOneStarted();
+    const word = host.state('justone', 'C1')!.word!;
+    await host.button('ww:justone:0', 'C1|clue', 'U1', 'alice', 'T1');
+    expect(calls.filter((c) => c.method === 'views.open').at(-1)!.args).toMatchObject({ trigger_id: 'T1', view: { callback_id: 'ww:justoneClue', private_metadata: 'C1' } });
+    await host.modal('ww:justoneClue', 'C1', 'U1', 'alice', ['牛頓']);
+    expect(host.state('justone', 'C1')!.clues).toEqual({ U1: '牛頓' });
+    await host.modal('ww:justoneClue', 'C1', 'U2', 'bob', ['紅色']);
+    expect(host.state('justone', 'C1')!.phase).toBe('guess');
+    await host.button('ww:justone:0', 'C1|guess', 'U3', 'carol', 'T2');
+    expect(calls.filter((c) => c.method === 'views.open').at(-1)!.args).toMatchObject({ trigger_id: 'T2', view: { callback_id: 'ww:justoneGuess' } });
+    await host.modal('ww:justoneGuess', 'C1', 'U3', 'carol', [word]);
+    expect(host.state('justone', 'C1')).toMatchObject({ score: 1, card: 2 });
+    await host.button('ww:justone:0', 'C1|guess', 'U1', 'alice', 'T3');
+    await host.modal('ww:justoneClue', 'C1', 'U2', 'bob', ['藍色']);
+    await host.modal('ww:justoneClue', 'C1', 'U3', 'carol', ['天空']);
+    await host.button('ww:justone:1', 'C1|skip', 'U1', 'alice');
+    expect(host.state('justone', 'C1')).toMatchObject({ score: 1, card: 3 });
+  });
+
+  it('視窗打不開時，只讓按的人看到改用指令', async () => {
+    const { host, calls } = await justOneStarted({ viewsFail: true });
+    await host.button('ww:justone:0', 'C1|clue', 'U1', 'alice', 'T1');
+    expect(lastEph(calls)).toMatchObject({ user: 'U1', text: expect.stringContaining('/game justone clue') });
+  });
+
   it('指令解析', () => {
     expect(parseJustOneCommand('clue 牛頓', 'U1', 'C1')).toEqual({ type: 'clue', user: 'U1', word: '牛頓' });
     expect(parseJustOneCommand('clue 水 果', 'U1', 'C1')).toEqual({ type: 'clue', user: 'U1', word: '水 果' });

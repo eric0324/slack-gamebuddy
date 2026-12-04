@@ -48,6 +48,8 @@ export type JAction =
   | { type: 'clue'; user: string; word: string }
   | { type: 'guess'; user: string; word: string }
   | { type: 'skipGuess'; user: string }
+  | { type: 'openClue'; user: string }
+  | { type: 'openGuess'; user: string }
   | { type: 'skipStep'; user: string }
   | { type: 'timeout'; id: number }
   | { type: 'rematch'; user: string; channel: string };
@@ -77,6 +79,7 @@ function startRound(c: Ctx) {
     type: 'announce',
     text: tx(s.lang, 'round', { card: s.card, guesser: mention(guesser), sec: CLUE_MS / 1000 }),
   });
+  c.events.push({ type: 'prompt', kind: 'justone', audience: 'channel', text: tx(s.lang, 'cluePrompt'), options: [{ value: 'clue', label: tx(s.lang, 'clueButton') }] });
   for (const p of s.players.filter((x) => x.id !== guesser)) {
     c.events.push({ type: 'dm', to: p.id, text: tx(s.lang, 'word', { card: s.card, word: s.word!, guesser: mention(guesser) }) });
   }
@@ -97,6 +100,22 @@ function giveClue(c: Ctx, user: string, word: string): boolean {
   c.events.push({ type: 'announce', text: tx(s.lang, 'clueCount', { done, total: cluers(s).length }) });
   if (done === cluers(s).length) endClues(c);
   return true;
+}
+
+// 按鈕開視窗：資格不符只回覆原因，開視窗不改 state
+function openClue(c: Ctx, user: string): boolean {
+  const s = c.s;
+  if (!s.players.some((p) => p.id === user)) return false;
+  if (s.phase !== 'clue' || !cluers(s).includes(user)) return reply(c, user, tx(s.lang, 'cannotClue'));
+  c.events.push({ type: 'modal', to: user, kind: 'justoneClue', title: tx(s.lang, 'clueTitle'), label: tx(s.lang, 'clueLabel') });
+  return false;
+}
+
+function openGuess(c: Ctx, user: string): boolean {
+  const s = c.s;
+  if (s.phase !== 'guess' || user !== s.players[s.guesser].id) return reply(c, user, tx(s.lang, 'notYourGuess'));
+  c.events.push({ type: 'modal', to: user, kind: 'justoneGuess', title: tx(s.lang, 'guessTitle'), label: tx(s.lang, 'guessLabel') });
+  return false;
 }
 
 const normalize = (text: string) => text.trim().toLowerCase();
@@ -121,7 +140,10 @@ function endClues(c: Ctx) {
       type: 'announce',
       text: tx(s.lang, 'clues', { shown, removed, guesser: mention(guesser), sec: GUESS_MS / 1000 }),
     },
-    { type: 'prompt', kind: 'skipGuess', audience: 'channel', text: tx(s.lang, 'skipPrompt'), options: [{ value: guesser, label: tx(s.lang, 'skipButton') }] },
+    {
+      type: 'prompt', kind: 'justone', audience: 'channel', text: tx(s.lang, 'skipPrompt'),
+      options: [{ value: 'guess', label: tx(s.lang, 'guessButton') }, { value: 'skip', label: tx(s.lang, 'skipButton') }],
+    },
   );
   startTimer(c, GUESS_MS);
 }
@@ -197,6 +219,10 @@ function handle(c: Ctx, action: GameAction): boolean {
       return cancelGame(c, action.user);
     case 'clue':
       return giveClue(c, action.user, action.word);
+    case 'openClue':
+      return openClue(c, action.user);
+    case 'openGuess':
+      return openGuess(c, action.user);
     case 'guess': {
       if (s.phase !== 'guess' || action.user !== s.players[s.guesser].id) return reply(c, action.user, tx(s.lang, 'notYourGuess'));
       finishGuess(c, normalize(action.word) === normalize(s.word!) ? 'right' : 'wrong');

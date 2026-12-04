@@ -84,6 +84,10 @@ const lastTimer = (events: GameEvent[]) => (events.filter((e) => e.type === 'sta
 const clue = (user: string, word: string, s: JState) => run([{ type: 'clue', user, word }], s);
 const clues = (pairs: [string, string][], s: JState) => run(pairs.map(([user, word]) => ({ type: 'clue', user, word }) as JAction), s);
 
+const guessing = () => clues([['p1', 'a'], ['p2', 'b'], ['p3', 'c']], started(4).state).state;
+const prompt = (events: GameEvent[]) => events.find((e) => e.type === 'prompt' && e.kind === 'justone') as Extract<GameEvent, { type: 'prompt' }> | undefined;
+const modalTo = (events: GameEvent[], user: string) => events.find((e) => e.type === 'modal' && e.to === user);
+
 // 4 人局：p4 猜詞，p1～p3 給提示
 describe('justone/rounds: 給提示', () => {
   it('私訊其他人這輪的詞，猜詞的人沒有；90 秒', () => {
@@ -117,6 +121,40 @@ describe('justone/rounds: 給提示', () => {
   });
 });
 
+describe('justone/rounds: 用視窗給提示和猜詞', () => {
+  it('回合公告下方有「✏️ 給提示」按鈕', () => {
+    expect(prompt(started(4).events)).toMatchObject({ audience: 'channel', options: [{ value: 'clue', label: '✏️ 給提示' }] });
+  });
+
+  it('給提示的人按「給提示」跳出視窗，state 不變', () => {
+    const s = started(4).state;
+    const { state, events } = run([{ type: 'openClue', user: 'p1' }], s);
+    expect(state).toBe(s);
+    expect(modalTo(events, 'p1')).toMatchObject({ kind: 'justoneClue', title: '給提示' });
+  });
+
+  it('猜詞的人、局外人、非給提示階段按「給提示」不跳出視窗，只讓自己看到原因', () => {
+    const s = started(4).state;
+    const guesser = run([{ type: 'openClue', user: 'p4' }], s).events;
+    expect(modalTo(guesser, 'p4')).toBeUndefined();
+    expect(ephemeralTo(guesser, 'p4')).toMatchObject({ text: expect.stringContaining('不能給提示') });
+    expect(run([{ type: 'openClue', user: 'x' }], s).events.some((e) => e.type === 'modal')).toBe(false);
+    const late = run([{ type: 'openClue', user: 'p1' }], guessing()).events;
+    expect(modalTo(late, 'p1')).toBeUndefined();
+    expect(ephemeralTo(late, 'p1')).toMatchObject({ text: expect.stringContaining('不能給提示') });
+  });
+
+  it('猜詞的人按「猜詞」跳出視窗；其他人、非猜詞階段只看到原因', () => {
+    expect(modalTo(run([{ type: 'openGuess', user: 'p4' }], guessing()).events, 'p4')).toMatchObject({ kind: 'justoneGuess', title: '猜詞' });
+    const other = run([{ type: 'openGuess', user: 'p1' }], guessing()).events;
+    expect(modalTo(other, 'p1')).toBeUndefined();
+    expect(ephemeralTo(other, 'p1')).toMatchObject({ text: '現在不是你猜詞。' });
+    const early = run([{ type: 'openGuess', user: 'p4' }], started(4).state).events;
+    expect(modalTo(early, 'p4')).toBeUndefined();
+    expect(ephemeralTo(early, 'p4')).toMatchObject({ text: '現在不是你猜詞。' });
+  });
+});
+
 describe('justone/rounds: 刪除重複的提示', () => {
   it('重複的提示全部刪掉，只公開留下的提示和給的人、被刪掉幾個', () => {
     const { events } = clues([['p1', '水果'], ['p2', '水果'], ['p3', '牛頓']], started(4).state);
@@ -134,14 +172,12 @@ describe('justone/rounds: 刪除重複的提示', () => {
     expect(text).toContain('沒有留下任何提示');
   });
 
-  it('公告後猜詞的人收到「跳過」按鈕', () => {
+  it('公告後頻道出現「💬 猜詞」和「跳過」按鈕', () => {
     const { events } = clues([['p1', 'a'], ['p2', 'b'], ['p3', 'c']], started(4).state);
-    const p = events.find((e) => e.type === 'prompt' && e.kind === 'skipGuess') as Extract<GameEvent, { type: 'prompt' }>;
-    expect(p.options).toEqual([{ value: 'p4', label: '跳過' }]);
+    expect(prompt(events)).toMatchObject({ audience: 'channel', options: [{ value: 'guess', label: '💬 猜詞' }, { value: 'skip', label: '跳過' }] });
   });
 });
 
-const guessing = () => clues([['p1', 'a'], ['p2', 'b'], ['p3', 'c']], started(4).state).state;
 const guess = (user: string, word: string, s: JState) => run([{ type: 'guess', user, word }], s);
 
 describe('justone/rounds: 猜詞與計分', () => {
@@ -244,8 +280,8 @@ describe('justone/i18n: 英文版', () => {
     const s = enStarted().state;
     const clued = run([{ type: 'clue', user: 'p1', word: 'stripes' }, { type: 'clue', user: 'p2', word: ' Stripes ' }], s);
     expect(announces(clued.events).join('\n')).toContain('No clues left 😱');
-    const p = clued.events.find((e) => e.type === 'prompt' && e.kind === 'skipGuess') as Extract<GameEvent, { type: 'prompt' }>;
-    expect(p.options).toEqual([{ value: 'p3', label: 'Skip' }]);
+    expect(prompt(clued.events)!.options).toEqual([{ value: 'guess', label: '💬 Guess' }, { value: 'skip', label: 'Skip' }]);
+    expect(prompt(enStarted().events)!.options).toEqual([{ value: 'clue', label: '✏️ Give a clue' }]);
     const right = run([{ type: 'guess', user: 'p3', word: ` ${s.word!.toUpperCase()} ` }], clued.state);
     expect(announces(right.events).join('\n')).toContain(`🎉 Correct! The word was "${s.word}"`);
   });
