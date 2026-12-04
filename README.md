@@ -43,6 +43,7 @@ Supported games:
 - **Same Word** (`/game sameword`): 3-10 players (no bots). Co-op word association: everyone writes a word in secret and reveals together, then keeps associating from last round's words until all of you write the same one.
 - **In Sync** (`/game sync`): 2-8 players (no bots). Co-op: 10 multiple-choice questions from 13 themes; everyone picks the answer most like them, reveal together and see how often you all pick the same.
 - **Math Duel** (`/game math`): 2-8 players (no bots). Race to do mental math: compare fractions or solve arithmetic on Easy to Hard, or calculus on Hell. Correct answers score 10 points plus a bonus for answering first.
+- **Guess the Celebrity** (`/game celebrity`): 1–8 players. Identify entertainers and athletes from 200 photos, using a name or a common alias.
 
 Type `/game` to open the game lobby (only you can see it). Switch categories with the buttons at the top (Hidden Roles, Bluffing, Party, Team vs Team, Co-op, Strategy) and press "Start a room" next to a game — no commands to memorize. The room announcement links to that game's rules. For games that support bots, the host can press "🤖 +" / "🤖 -" on the room announcement to add or remove bots.
 
@@ -79,6 +80,7 @@ Rules and commands for every game are in the [wiki](https://github.com/eric0324/
        bot:
          - commands
          - chat:write
+         - files:write
          - im:write
          - mpim:write
          - channels:history
@@ -95,6 +97,9 @@ Rules and commands for every game are in the [wiki](https://github.com/eric0324/
 
 2. **Basic Information → App-Level Tokens**: press **Generate Token and Scopes**, add the `connections:write` scope and generate a token starting with `xapp-`
 3. **Install App**: install it to your workspace and copy the Bot User OAuth Token starting with `xoxb-`
+
+   Guess the Celebrity uses `files:write` to upload question photos to Slack. For an existing installation, add the bot scope under **OAuth & Permissions** and reinstall the app.
+
 4. Create `.env` in the project root:
 
    ```sh
