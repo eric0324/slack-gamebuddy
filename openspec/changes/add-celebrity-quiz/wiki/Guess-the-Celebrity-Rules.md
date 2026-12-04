@@ -1,6 +1,6 @@
 # Guess the Celebrity
 
-Identify a public figure from a photo in Slack. The 200-question bank covers entertainers and political figures, with 120 from Taiwan and 80 from elsewhere.
+Identify an entertainer or athlete from a photo in Slack. The 200-question bank includes 120 people from Taiwan and 80 from elsewhere.
 
 ## Play
 

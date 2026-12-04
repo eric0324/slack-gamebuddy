@@ -49,13 +49,13 @@ export const celebrity = {
   name: CELEBRITY_TITLE,
   players: `1～${MAX_CELEBRITY_PLAYERS} 人`,
   category: 'party',
-  desc: '看照片猜台灣與世界各地的藝人和政治人物，答對得分',
+  desc: '看照片猜台灣與世界各地的藝人和運動員，答對得分',
   noBots: true,
   help: HELP,
   locales: {
     en: {
       name: 'Guess the Celebrity', players: `1–${MAX_CELEBRITY_PLAYERS} players`,
-      desc: 'Identify entertainers and political figures from around the world by their photos', help: HELP_EN,
+      desc: 'Identify entertainers and athletes from around the world by their photos', help: HELP_EN,
     },
   },
   apply: applyCelebrity,
