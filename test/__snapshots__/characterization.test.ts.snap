@@ -1414,6 +1414,7 @@ exports[`重構安全網 > 每款遊戲的指令說明 1`] = `
 • \`/game spyfall vote\` ：結束提問，直接投票 (房主)
 • \`/game spyfall cancel\` ：取消遊戲 (房主)
 • \`/game spyfall guess <地點>\` ：間諜猜地點 (提問期間一次，或被指控後 60 秒內)
+特殊身分 (每局隨機出現，開局不公開)：5 人以上可能有😵糊塗蛋 (拿到假地點，自己不知道) 和🔎情報員 (知道間諜是兩人其中之一)；7 人以上可能有 2 位間諜。上一局的間諜這局不會再當間諜。
 📖 完整說明：<https://github.com/eric0324/slack-gamebuddy/wiki|wiki>",
   "sushigo": "*壽司派對指令*
 • \`/game sushigo new\` ：開房 (任何人)

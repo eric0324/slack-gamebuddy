@@ -6,6 +6,7 @@ import { LOCATIONS_EN, QUESTIONS_EN, SPY_ANSWERS_EN } from '../src/spyfallLocati
 import { spyfall } from '../src/games/spyfall.js';
 
 const rng = () => 0.99999;
+const LAST_ZH = LOCATIONS.at(-1)!.name; // rng 固定為 0.99999 時抽到的地點
 
 function run(actions: SAction[], start?: SState, r: () => number = rng) {
   let state = start;
@@ -244,12 +245,12 @@ describe('spyfall/rounds: 投票與 PK', () => {
   });
 });
 
-// 4 人局：p4 是間諜，地點是飯店
+// 4 人局：p4 是間諜，地點是地點庫的最後一個
 describe('spyfall/rounds: 間諜猜地點', () => {
   const guess = (user: string, location: string, s: SState) => run([{ type: 'guess', user, location }], s);
 
   it('間諜在提問中猜中 (忽略前後空白)：間諜獲勝，遊戲結束', () => {
-    const { state, events } = guess('p4', ' 飯店 ', started(4).state);
+    const { state, events } = guess('p4', ` ${LAST_ZH} `, started(4).state);
     expect(state.phase).toBe('ended');
     expect(events.find((e) => e.type === 'result')).toEqual({ type: 'result', players: state.players.map((p) => p.id), winners: state.players.filter((p) => p.role === 'spy').map((p) => p.id) });
     expect(announces(events).join('\n')).toContain('猜中');
@@ -267,10 +268,10 @@ describe('spyfall/rounds: 間諜猜地點', () => {
   });
 
   it('平民、或不在可以猜的時間，不能猜地點', () => {
-    const civ = guess('p1', '飯店', started(4).state);
+    const civ = guess('p1', LAST_ZH, started(4).state);
     expect(civ.state.phase).toBe('qa');
     expect(ephemeralTo(civ.events, 'p1')).toMatchObject({ text: '現在不能猜地點' });
-    const inVote = guess('p4', '飯店', voting().state);
+    const inVote = guess('p4', LAST_ZH, voting().state);
     expect(inVote.state.phase).toBe('vote');
     expect(ephemeralTo(inVote.events, 'p4')).toMatchObject({ text: '現在不能猜地點' });
   });
@@ -282,7 +283,7 @@ describe('spyfall/rounds: 間諜猜地點', () => {
     expect(state.phase).toBe('lastGuess');
     expect(announces(events).join('\n')).toContain('抓到間諜');
     expect(timerOf(events, 60_000)).toBeDefined();
-    expect(announces(guess('p4', '飯店', state).events).join('\n')).toContain('猜中');
+    expect(announces(guess('p4', LAST_ZH, state).events).join('\n')).toContain('猜中');
   });
 
   it('被指控的間諜 60 秒內沒猜：遊戲結束', () => {
@@ -313,11 +314,11 @@ describe('spyfall/win-condition: 勝負與結束公開', () => {
   it('抓到間諜且間諜猜錯或沒猜：平民獲勝；猜中：間諜獲勝', () => {
     const caught = accuse('p4').state;
     expect(run([{ type: 'guess', user: 'p4', location: '夜市' }], caught).state.winner).toBe('civilian');
-    expect(run([{ type: 'guess', user: 'p4', location: '飯店' }], caught).state.winner).toBe('spy');
+    expect(run([{ type: 'guess', user: 'p4', location: LAST_ZH }], caught).state.winner).toBe('spy');
   });
 
   it('提問中主動猜：猜中間諜獲勝，猜錯平民獲勝', () => {
-    expect(run([{ type: 'guess', user: 'p4', location: '飯店' }], started(4).state).state.winner).toBe('spy');
+    expect(run([{ type: 'guess', user: 'p4', location: LAST_ZH }], started(4).state).state.winner).toBe('spy');
     expect(run([{ type: 'guess', user: 'p4', location: '夜市' }], started(4).state).state.winner).toBe('civilian');
   });
 
@@ -325,7 +326,7 @@ describe('spyfall/win-condition: 勝負與結束公開', () => {
     const { state, events } = run([{ type: 'guess', user: 'p4', location: '夜市' }], started(4).state);
     const text = lastAnnounce(events);
     expect(text).toContain('平民獲勝');
-    expect(text).toContain('地點：飯店');
+    expect(text).toContain(`地點：${LAST_ZH}`);
     expect(text).toContain('間諜：<@p4>');
     for (const p of state.players.filter((x) => x.role === 'civilian')) expect(text).toContain(`<@${p.id}>：${p.job}`);
     expect(prompts(events, 'rematch')).toHaveLength(1);
@@ -339,6 +340,209 @@ describe('spyfall/win-condition: 勝負與結束公開', () => {
     expect(ephemeralTo(run([{ type: 'rematch', user: 'X', channel: 'C1' }], ended).events, 'X')).toBeDefined();
     const cancelled = run([{ type: 'cancel', user: 'p1' }], started(4).state).state;
     expect(run([{ type: 'rematch', user: 'p2', channel: 'C1' }], cancelled).events).toEqual([]);
+  });
+});
+
+// 上一局結束後在同頻道再開一局 (再來一局或 new)，n 人加入後開始
+const nextGame = (prev: SState, n: number, r: () => number = rng, how: 'rematch' | 'new' = 'rematch') =>
+  run(
+    [
+      { type: how, user: 'p1', channel: 'C1' },
+      ...Array.from({ length: n - 1 }, (_, i) => ({ type: 'join', user: `p${i + 2}` }) as SAction),
+      { type: 'start', user: 'p1' },
+    ],
+    prev,
+    r,
+  );
+const spies = (s: SState) => s.players.filter((p) => p.role === 'spy').map((p) => p.id);
+const finish = (s: SState) => run([{ type: 'guess', user: spies(s)[0], location: '???' }], s).state;
+
+describe('spyfall/setup: 選間諜的公平規則', () => {
+  it('上一局的間諜不會連續當', () => {
+    const first = started(4).state;
+    expect(spies(first)).toEqual(['p4']);
+    const second = nextGame(finish(first), 4).state;
+    expect(spies(second)).toHaveLength(1);
+    expect(spies(second)).not.toContain('p4');
+  });
+
+  it('用 new 在同頻道開下一局也一樣', () => {
+    const second = nextGame(finish(started(4).state), 4, rng, 'new').state;
+    expect(spies(second)).not.toContain('p4');
+  });
+
+  it('雙間諜之後，兩位都不會連續當', () => {
+    const first = started(8, () => 0.1).state;
+    expect(spies(first)).toHaveLength(2);
+    for (const r of [0, 0.1, 0.5, 0.99999]) {
+      const second = nextGame(finish(first), 8, () => r).state;
+      for (const id of spies(first)) expect(spies(second)).not.toContain(id);
+    }
+  });
+
+  it('隔一局可以再當', () => {
+    const second = finish(nextGame(finish(started(4).state), 4).state);
+    expect(spies(nextGame(second, 4).state)).toEqual(['p4']);
+  });
+});
+
+// 第一次呼叫 rng 回傳 first，之後都是 0.99999：8 人局時判定成 2 位間諜 (p8、p7)，地點是最後一個，沒有特殊身分
+const firstThen = (first: number) => {
+  let i = 0;
+  return () => (i++ === 0 ? first : 0.99999);
+};
+const doubleSpy = () => started(8, firstThen(0.1));
+const accuseIn = (s: SState, target: string) =>
+  votes(s.players.map((p) => [p.id, p.id === target ? 'abstain' : target] as [string, string]), run([{ type: 'endDiscussion', user: 'p1' }], s).state);
+
+describe('spyfall/setup: 雙間諜與開局公告', () => {
+  it('7 人以上可能有 2 位間諜，私訊說可能還有其他間諜，但不透露是誰', () => {
+    const { state, events } = doubleSpy();
+    expect(spies(state)).toEqual(['p7', 'p8']);
+    for (const [me, other] of [['p7', 'p8'], ['p8', 'p7']]) {
+      const text = dmTo(events, me)!.text;
+      expect(text).toContain('你是間諜，不知道地點');
+      expect(text).toContain('這局可能還有其他間諜');
+      expect(text).not.toContain(mention(other));
+    }
+  });
+
+  it('7 人以上只有 1 位間諜時，私訊一樣說可能還有其他間諜', () => {
+    const { state, events } = started(7);
+    expect(spies(state)).toEqual(['p7']);
+    expect(dmTo(events, 'p7')!.text).toContain('這局可能還有其他間諜');
+  });
+
+  it('未滿 7 人：一定只有 1 位間諜，私訊不提其他間諜', () => {
+    const { state, events } = started(6, () => 0.1);
+    expect(spies(state)).toHaveLength(1);
+    expect(dmTo(events, spies(state)[0])!.text).not.toContain('其他間諜');
+  });
+
+  it('開局公告：7 人以上寫 1～2 位、5 人以上提到特殊身分，不洩漏地點和間諜', () => {
+    const { state, events } = doubleSpy();
+    const text = announces(events).join('\n');
+    expect(text).toContain('1～2 位是間諜');
+    expect(text).toContain('這局可能有特殊身分');
+    expect(text).not.toContain(state.location!);
+    expect(announces(started(5).events).join('\n')).toContain('這局可能有特殊身分');
+    const small = announces(started(4).events).join('\n');
+    expect(small).toContain('1 位是間諜');
+    expect(small).not.toContain('特殊身分');
+  });
+});
+
+describe('spyfall/rounds: 雙間諜猜地點', () => {
+  it('任一位間諜在提問中猜中，兩位一起獲勝', () => {
+    const s = doubleSpy().state;
+    const { state, events } = run([{ type: 'guess', user: 'p7', location: s.location! }], s);
+    expect(state.winner).toBe('spy');
+    expect(events.find((e) => e.type === 'result')).toMatchObject({ winners: ['p7', 'p8'] });
+  });
+
+  it('被指控的間諜可以猜，另一位間諜不能代猜', () => {
+    const caught = accuseIn(doubleSpy().state, 'p8');
+    expect(caught.state.phase).toBe('lastGuess');
+    const other = run([{ type: 'guess', user: 'p7', location: caught.state.location! }], caught.state);
+    expect(other.state.phase).toBe('lastGuess');
+    expect(ephemeralTo(other.events, 'p7')).toMatchObject({ text: '現在不能猜地點' });
+    const { state, events } = run([{ type: 'guess', user: 'p8', location: '???' }], caught.state);
+    expect(state.winner).toBe('civilian');
+    expect(announces(events).join('\n')).toContain('<@p8> 猜「???」');
+    expect(events.find((e) => e.type === 'result')).toMatchObject({ winners: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'] });
+  });
+
+  it('被指控的間諜沒猜：公告的是被指控的那位', () => {
+    const caught = accuseIn(doubleSpy().state, 'p7').state;
+    const { events } = run([{ type: 'timeout', id: caught.timers.step! }], caught);
+    expect(announces(events).join('\n')).toContain('<@p7> 沒有猜地點');
+  });
+});
+
+describe('spyfall/win-condition: 雙間諜結束公開', () => {
+  it('結束時列出所有間諜', () => {
+    const s = doubleSpy().state;
+    const { events } = run([{ type: 'guess', user: 'p8', location: '???' }], s);
+    expect(announces(events).at(-1)).toContain('間諜：<@p7>、<@p8>');
+  });
+});
+
+// rng 固定為 0.1：6 人局時糊塗蛋和情報員都會出現
+const twisted = () => started(6, () => 0.1);
+const withTwist = (s: SState, twist: 'confused' | 'informant') => s.players.find((p) => p.twist === twist)!;
+
+describe('spyfall/setup: 特殊身分', () => {
+  it('糊塗蛋拿到假地點和假地點的角色，私訊格式和平民一樣', () => {
+    const { state, events } = twisted();
+    const c = withTwist(state, 'confused');
+    expect(c.role).toBe('civilian');
+    expect(c.fakeLocation).toBeDefined();
+    expect(c.fakeLocation).not.toBe(state.location);
+    expect(LOCATIONS.find((l) => l.name === c.fakeLocation)!.roles).toContain(c.job);
+    const civ = state.players.find((p) => p.role === 'civilian' && !p.twist)!;
+    const expected = dmTo(events, civ.id)!.text.replace(`地點：${state.location}`, `地點：${c.fakeLocation}`).replace(`你的角色：${civ.job}`, `你的角色：${c.job}`);
+    expect(dmTo(events, c.id)!.text).toBe(expected);
+  });
+
+  it('情報員收到真的地點，另外知道間諜是兩人其中之一', () => {
+    const { state, events } = twisted();
+    const e = withTwist(state, 'informant');
+    expect(e.role).toBe('civilian');
+    const text = dmTo(events, e.id)!.text;
+    expect(text).toContain(`地點：${state.location}`);
+    const line = text.split('\n').find((l) => l.includes('你是情報員'))!;
+    const named = state.players.filter((p) => line.includes(mention(p.id)));
+    expect(named).toHaveLength(2);
+    expect(named.filter((p) => p.role === 'spy')).toHaveLength(1);
+    expect(named.map((p) => p.id)).not.toContain(e.id);
+  });
+
+  it('一位玩家最多一種特殊身分，間諜不會有特殊身分', () => {
+    const { state } = twisted();
+    expect(withTwist(state, 'confused').id).not.toBe(withTwist(state, 'informant').id);
+    expect(state.players.filter((p) => p.role === 'spy').every((p) => !p.twist)).toBe(true);
+  });
+
+  it('未滿 5 人不會有特殊身分；機率沒中也不會有', () => {
+    expect(started(4, () => 0.1).state.players.some((p) => p.twist)).toBe(false);
+    expect(started(6).state.players.some((p) => p.twist)).toBe(false);
+  });
+
+  it('糊塗蛋和情報員不能猜地點', () => {
+    const s = twisted().state;
+    for (const p of [withTwist(s, 'confused'), withTwist(s, 'informant')]) {
+      expect(ephemeralTo(run([{ type: 'guess', user: p.id, location: s.location! }], s).events, p.id)).toMatchObject({ text: '現在不能猜地點' });
+    }
+  });
+});
+
+describe('spyfall/win-condition: 特殊身分', () => {
+  it('指控到糊塗蛋：抓錯人，間諜獲勝', () => {
+    const s = twisted().state;
+    const { state } = accuseIn(s, withTwist(s, 'confused').id);
+    expect(state.winner).toBe('spy');
+  });
+
+  it('平民獲勝時糊塗蛋和情報員也算贏；結束公告標示糊塗蛋 (含假地點) 和情報員', () => {
+    const s = twisted().state;
+    const { events } = run([{ type: 'guess', user: spies(s)[0], location: '???' }], s);
+    const c = withTwist(s, 'confused');
+    const e = withTwist(s, 'informant');
+    expect((events.find((x) => x.type === 'result') as { winners: string[] }).winners).toEqual(expect.arrayContaining([c.id, e.id]));
+    const text = announces(events).at(-1)!;
+    expect(text).toContain(`${mention(c.id)}：${c.job} (😵 糊塗蛋，以為地點是${c.fakeLocation})`);
+    expect(text).toContain(`${mention(e.id)}：${e.job} (🔎 情報員)`);
+  });
+});
+
+describe('spyfall/bots: 糊塗蛋 bot', () => {
+  it('糊塗蛋 bot 用假地點的描述句回答', () => {
+    const s = run([{ type: 'addBot', user: 'p1', count: 5 }, { type: 'start', user: 'p1' }], lobbyWith(1).state, () => 0.1).state;
+    const c = withTwist(s, 'confused');
+    expect(c.id.startsWith('bot:')).toBe(true);
+    expect(s.qa).toMatchObject({ step: 'choose', asker: 'p1' });
+    const { events } = run([{ type: 'askTarget', user: 'p1', target: c.id }], s, () => 0.1);
+    expect(LOCATIONS.find((l) => l.name === c.fakeLocation)!.hints).toContain(botSays(events, c.id)[0]);
   });
 });
 
@@ -409,10 +613,13 @@ describe('spyfall/bots: bot 投票與猜地點', () => {
   });
 
   it('1 位真人加 bot、真人什麼都不做，遊戲一定會結束，而且 bot 不會在提問中主動猜', () => {
+    const seen = new Set<string>();
     for (const bots of [3, 5, 9]) {
       for (let seed = 1; seed <= 20; seed++) {
         const r = seeded(seed);
         let res = run([{ type: 'addBot', user: 'p1', count: bots }, { type: 'start', user: 'p1' }], lobbyWith(1).state, r);
+        if (spies(res.state).length === 2) seen.add('double');
+        for (const p of res.state.players) if (p.twist) seen.add(p.twist);
         for (let step = 0; step < 500 && res.state.phase !== 'ended'; step++) {
           const t = res.state.timers;
           const id = step % 10 === 9 ? (t.total ?? t.remind ?? t.step) : (t.step ?? t.total ?? t.remind);
@@ -423,6 +630,8 @@ describe('spyfall/bots: bot 投票與猜地點', () => {
         expect(res.state.phase, `${bots} bots, seed ${seed}`).toBe('ended');
       }
     }
+    // 這些種子有涵蓋到雙間諜和兩種特殊身分
+    expect([...seen].sort()).toEqual(['confused', 'double', 'informant']);
   });
 });
 
@@ -447,7 +656,7 @@ describe('announcement-gifs: 間諜危機', () => {
   });
 
   it('間諜猜對或猜錯：結束公告附對應的 GIF，只有一張', () => {
-    const right = run([{ type: 'guess', user: 'p4', location: '飯店' }], started(4).state).events;
+    const right = run([{ type: 'guess', user: 'p4', location: LAST_ZH }], started(4).state).events;
     expect(gifs(right)).toEqual(['guessRight']);
     expect(gifOf(right, '遊戲結束')).toBe('guessRight');
     const wrong = run([{ type: 'guess', user: 'p4', location: '夜市' }], started(4).state).events;

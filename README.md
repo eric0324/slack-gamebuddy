@@ -6,7 +6,7 @@ Supported games:
 
 - **Werewolf** (`/game werewolf`, or `/werewolf`): 6-12 players. Hidden roles: act secretly by DM at night, discuss and vote by day.
 - **Undercover** (`/game undercover`): 4-12 players. Everyone gets a word; take turns describing it and vote out the one with a different word.
-- **Spyfall** (`/game spyfall`): 4-10 players. Everyone but the spy knows the location; ask questions and vote to catch the spy.
+- **Spyfall** (`/game spyfall`): 4-10 players. Everyone but the spy knows the location; ask questions and vote to catch the spy. 100 locations, plus surprise roles: a Confused player with a fake location, an Informant, and sometimes 2 spies.
 - **Avalon** (`/game avalon`): 5-10 players. Good vs. evil: leaders pick teams for quests, and nobody is eliminated.
 - **Codenames** (`/game codenames`): 4-12 players (no bots). Red vs. blue: spymasters give one-word clues to find their agents.
 - **Liar's Dice** (`/game liarsdice`): 2-8 players. Roll in secret, then raise the bid or call liar. The loser loses a die.

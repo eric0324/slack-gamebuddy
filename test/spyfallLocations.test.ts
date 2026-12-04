@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { LOCATIONS, QUESTIONS, SPY_ANSWERS } from '../src/spyfallLocations.js';
+import { LOCATIONS_EN } from '../src/spyfallLocationsEn.js';
 
 describe('spyfall/setup: 地點庫', () => {
-  it('至少 30 個地點，每個地點至少 6 個角色和 4 句描述句', () => {
-    expect(LOCATIONS.length).toBeGreaterThanOrEqual(30);
-    for (const l of LOCATIONS) {
-      expect(l.roles.length, l.name).toBeGreaterThanOrEqual(6);
-      expect(l.hints.length, l.name).toBeGreaterThanOrEqual(4);
+  it('中英文各至少 100 個地點，每個地點至少 10 個不重複的角色和 4 句描述句', () => {
+    for (const locations of [LOCATIONS, LOCATIONS_EN]) {
+      expect(locations.length).toBeGreaterThanOrEqual(100);
+      for (const l of locations) {
+        expect(l.roles.length, l.name).toBeGreaterThanOrEqual(10);
+        expect(new Set(l.roles).size, l.name).toBe(l.roles.length);
+        expect(l.hints.length, l.name).toBeGreaterThanOrEqual(4);
+      }
     }
   });
 
