@@ -43,6 +43,7 @@ Supported games:
 - **Same Word** (`/game sameword`): 3-10 players (no bots). Co-op word association: everyone writes a word in secret and reveals together, then keeps associating from last round's words until all of you write the same one.
 - **In Sync** (`/game sync`): 2-8 players (no bots). Co-op: 10 multiple-choice questions from 13 themes; everyone picks the answer most like them, reveal together and see how often you all pick the same.
 - **Math Duel** (`/game math`): 2-8 players (no bots). Race to do mental math: compare fractions or solve arithmetic on Easy to Hard, or calculus on Hell. Correct answers score 10 points plus a bonus for answering first.
+- **Color Duel** (`/game colorduel`): 2 players. Secretly budget five cards, read your opponent’s colors, and score points over five rounds.
 
 Type `/game` to open the game lobby (only you can see it). Switch categories with the buttons at the top (Hidden Roles, Bluffing, Party, Team vs Team, Co-op, Strategy) and press "Start a room" next to a game — no commands to memorize. The room announcement links to that game's rules. For games that support bots, the host can press "🤖 +" / "🤖 -" on the room announcement to add or remove bots.
 
@@ -53,6 +54,14 @@ Type `/game` to open the game lobby (only you can see it). Switch categories wit
 Type `/game stats [@someone]` for everyone's stats in the channel, and `/game rank [code]` for the leaderboard (by wins; co-op games by best score). Games with bots and cancelled games are not recorded.
 
 Rules and commands for every game are in the [wiki](https://github.com/eric0324/slack-gamebuddy/wiki) — [English](https://github.com/eric0324/slack-gamebuddy/wiki/English) / [繁體中文](https://github.com/eric0324/slack-gamebuddy/wiki/%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87).
+
+## Color Duel rules
+
+Open a two-player room with `/game colorduel new`. Each player privately chooses five integers from 0 to 7, using each number at most twice and spending at most 18 points. GameBuddy sorts the values low to high and assigns them 🔵 🟣 🟡 🟣 🔵. The starting player is random, then players alternate who leads each round.
+
+Pick a card privately. The leader shows its color to the channel, and the other player picks after seeing that color. GameBuddy reveals both values in the game thread, and both cards are spent. The higher card earns 1 point. Neither player scores when the values match. After five rounds, the higher score wins. Equal scores are a draw.
+
+Use `/game colorduel hand` to reopen your private controls or `/game colorduel set 0 1 4 6 7` to submit your setup without the form.
 
 ## Create the Slack app
 
@@ -67,8 +76,8 @@ Rules and commands for every game are in the [wiki](https://github.com/eric0324/
        always_online: true
      slash_commands:
        - command: /game
-         description: Board games (Werewolf, Undercover, Spyfall, Avalon, Codenames, Liar's Dice, Just One, Coup, Hanabi, Wavelength, Decrypto, Wavelength co-op, Insider, Skull, 6 nimmt!, Love Letter, Cockroach Poker, The Chameleon, No Thanks!, Taboo, Sushi Go!, Meme Battle, Herd Mentality, Exploding Kittens, Criminal Dance, Wits & Wagers, Incan Gold, Dixit, Citadels, Emoji Telephone, The Crew, Saboteur, For Sale, Machi Koro, Splendor, Deception, Same Word, In Sync, Math Duel)
-         usage_hint: werewolf new | undercover new | spyfall new | avalon new | codenames new | liarsdice new | justone new | coup new | hanabi new | wavelength new | decrypto new | wavecoop new | insider new | skull new | nimmt new | loveletter new | cockroach new | chameleon new | nothanks new | taboo new | sushigo new | meme new | herd new | kittens new | criminal new | wager new | incan new | dixit new | citadels new | emoji new | crew new | saboteur new | forsale new | machikoro new | splendor new | deception new | sameword new | sync new | math new | stats | rank | help
+         description: Board games (Werewolf, Undercover, Spyfall, Avalon, Codenames, Liar's Dice, Just One, Coup, Hanabi, Wavelength, Decrypto, Wavelength co-op, Insider, Skull, 6 nimmt!, Love Letter, Cockroach Poker, The Chameleon, No Thanks!, Taboo, Sushi Go!, Meme Battle, Herd Mentality, Exploding Kittens, Criminal Dance, Wits & Wagers, Incan Gold, Dixit, Citadels, Emoji Telephone, The Crew, Saboteur, For Sale, Machi Koro, Splendor, Deception, Same Word, In Sync, Math Duel, Color Duel)
+         usage_hint: werewolf new | undercover new | spyfall new | avalon new | codenames new | liarsdice new | justone new | coup new | hanabi new | wavelength new | decrypto new | wavecoop new | insider new | skull new | nimmt new | loveletter new | cockroach new | chameleon new | nothanks new | taboo new | sushigo new | meme new | herd new | kittens new | criminal new | wager new | incan new | dixit new | citadels new | emoji new | crew new | saboteur new | forsale new | machikoro new | splendor new | deception new | sameword new | sync new | math new | colorduel new | stats | rank | help
          should_escape: true
        - command: /werewolf
          description: Werewolf
