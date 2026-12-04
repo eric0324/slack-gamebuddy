@@ -1124,23 +1124,6 @@ exports[`重構安全網 > 大廳六個分類 1`] = `
       "type": "section",
     },
     {
-      "accessory": {
-        "action_id": "ww:lobbyOpen:39",
-        "text": {
-          "text": "開房",
-          "type": "plain_text",
-        },
-        "type": "button",
-        "value": "C1|colorduel",
-      },
-      "text": {
-        "text": "🔵 *色階對決* (\`colorduel\`) 2 人
-秘密分配點數，根據對手亮出的顏色猜大小",
-        "type": "mrkdwn",
-      },
-      "type": "section",
-    },
-    {
       "elements": [
         {
           "text": "看指令： \`/game <代號> help\` ｜📖 <https://github.com/eric0324/slack-gamebuddy/wiki|wiki>｜<https://github.com/eric0324/slack-gamebuddy/discussions|💬 社群討論>",
@@ -1200,12 +1183,6 @@ exports[`重構安全網 > 每款遊戲的指令說明 1`] = `
 • \`/game codenames cancel\` ：取消遊戲 (房主)
 翻牌、結束猜牌都用按鈕
 📖 完整說明：<https://github.com/eric0324/slack-gamebuddy/wiki|wiki>",
-  "colorduel": "*色階對決指令*
-• \`/game colorduel new\` ：開房，兩位真人加入後由房主開始
-• \`/game colorduel hand\` ：私下開啟配置或出牌面板
-• \`/game colorduel set 0 1 4 6 7\` ：私下提交配置（也可用視窗）
-• \`/game colorduel cancel\` ：開局前由房主取消，開局後任一玩家皆可取消
-五個 0～7 的整數、每個最多用兩次、總和最多 18。由小到大對應 🔵 🟣 🟡 🟣 🔵。先手只亮色，後手出牌後一起翻開比大小，每回合交換先手。",
   "coup": "*政變指令*
 • \`/game coup new\` ：開房 (任何人)
 • \`/game coup addbot [數量]\` ：加入 bot 補人數 (房主，開始前)
@@ -1540,7 +1517,6 @@ exports[`重構安全網 > 遊戲清單文字和預設大廳 1`] = `
 • 💞 *同詞相遇* (\`sameword\`)：3～10 人 (不支援 bot)，開房 \`/game sameword new\`
 • 🎯 *默契問答* (\`sync\`)：2～8 人 (不支援 bot)，開房 \`/game sync new\`
 • 🧮 *口算擂台* (\`math\`)：2～8 人 (不支援 bot)，開房 \`/game math new\`
-• 🔵 *色階對決* (\`colorduel\`)：2 人 (不支援 bot)，開房 \`/game colorduel new\`
 各遊戲的指令： \`/game <遊戲代號> help\` ，例如 \`/game liarsdice help\`
 📊 戰績： \`/game stats [@某人]\` ；排行榜： \`/game rank [遊戲代號]\`
 📖 完整說明：<https://github.com/eric0324/slack-gamebuddy/wiki|wiki>"

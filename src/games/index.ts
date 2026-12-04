@@ -37,7 +37,6 @@ import { deception } from './deception.js';
 import { sameword } from './sameword.js';
 import { sync } from './sync.js';
 import { math } from './math.js';
-import { colorDuel } from './colorduel.js';
 
 export const GAMES = [
   undercover,
@@ -78,7 +77,6 @@ export const GAMES = [
   sameword,
   sync,
   math,
-  colorDuel,
 ] as const;
 
 export type GameKind = (typeof GAMES)[number]['kind'];

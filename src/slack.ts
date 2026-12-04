@@ -208,7 +208,6 @@ export class GameHost {
   private states = new Map<GameKind, Map<string, { phase: string }>>(GAMES.map((g) => [g.kind, new Map()]));
   private lastKind = new Map<string, Kind>(); // 每個頻道最近一局是哪款遊戲
   private lobbyTs = new Map<string, string>();
-  private gameThreadTs = new Map<string, string>(); // 有串文的遊戲 → 本局公告 ts
   private boardTs = new Map<string, string>(); // 機密代號的牌桌訊息
   private promptTs = new Map<string, { ref: string; ts: string }>(); // 帶 ref 的頻道 prompt：同一個 ref 就更新同一則
   private names = new Map<string, string>();
@@ -410,14 +409,13 @@ export class GameHost {
     return action ? this.dispatch(channel, action) : Promise.resolve();
   }
 
-  // Slack 視窗送出：private_metadata 帶遊戲頻道，視窗可以附帶該局的序號。
-  modal(callbackId: string, metadata: string, user: string, userName: string, texts: string[]): Promise<void> {
-    const [channel, context] = metadata.split('|');
+  // Slack 視窗送出：callback_id 是 `ww:<視窗種類>`，private_metadata 是遊戲頻道，texts 是各欄位依序的內容
+  modal(callbackId: string, channel: string, user: string, userName: string, texts: string[]): Promise<void> {
     this.names.set(user, userName);
     const name = callbackId.replace(/^ww:/, '');
     const game = GAMES.find((g) => 'modals' in g && name in g.modals);
     if (!game) return Promise.resolve();
-    return this.dispatchGame(game.kind, channel, DEFS[game.kind].modals![name].action(user, texts, context));
+    return this.dispatchGame(game.kind, channel, DEFS[game.kind].modals![name].action(user, texts));
   }
 
   // `/game stats [@某人]`：這個頻道所有遊戲的戰績
@@ -605,23 +603,17 @@ export class GameHost {
           ...(e.image ? [{ type: 'image', image_url: e.image.url, alt_text: e.image.alt }] : []),
           ...(urls.length ? [{ type: 'image', image_url: urls[Math.floor(this.rng() * urls.length)], alt_text: e.gif }] : []),
         ];
-        if (e.thread === 'start') this.gameThreadTs.delete(channel);
-        const threadTs = e.thread === 'reply' ? this.gameThreadTs.get(channel) : undefined;
-        const post = async (text: string, blocks?: unknown[]) => {
-          const res = await chat.postMessage({ channel, text, ...(blocks ? { blocks } : {}), ...(threadTs ? { thread_ts: threadTs } : {}) });
-          if (e.thread === 'start' && res.ts) this.gameThreadTs.set(channel, res.ts);
-        };
         if (!images.length) {
-          await post(e.text);
+          await chat.postMessage({ channel, text: e.text });
           return;
         }
         const blocks = [{ type: 'section', text: { type: 'mrkdwn', text: e.text } }, ...images];
         try {
-          await post(e.text, blocks);
+          await chat.postMessage({ channel, text: e.text, blocks });
         } catch (err) {
           // 圖片壞掉時 Slack 會拒絕整則訊息：改發文字，附上圖片網址
           console.error('[werewolf] image announce failed', err);
-          await post(e.image ? `${e.text}\n${e.image.url}` : e.text);
+          await chat.postMessage({ channel, text: e.image ? `${e.text}\n${e.image.url}` : e.text });
         }
         return;
       }
@@ -633,7 +625,7 @@ export class GameHost {
             view: {
               type: 'modal',
               callback_id: `ww:${e.kind}`,
-              private_metadata: e.context === undefined ? channel : `${channel}|${e.context}`,
+              private_metadata: channel,
               title: { type: 'plain_text', text: e.title },
               submit: { type: 'plain_text', text: t(this.gameLang(channel, kind), 'modal.submit') },
               close: { type: 'plain_text', text: t(this.gameLang(channel, kind), 'modal.cancel') },
@@ -665,7 +657,7 @@ export class GameHost {
         const lang = this.gameLang(channel, kind);
         const locales = kind === 'werewolf' ? CATALOG[0].locales : def?.locales; // 狼人殺的翻譯在大廳那一列
         const en = lang === 'en' ? locales?.en : undefined; // 英文 wiki 頁面是「<英文名稱>-Rules」
-        const rules = def?.rulesUrls?.[lang] ?? `${WIKI}/${encodeURI(en ? `${en.name.replaceAll(' ', '-')}-Rules` : `${title.replaceAll(' ', '-')}-遊戲規則`)}`;
+        const rules = `${WIKI}/${encodeURI(en ? `${en.name.replaceAll(' ', '-')}-Rules` : `${title.replaceAll(' ', '-')}-遊戲規則`)}`;
         const shown = lang === 'zh-TW' ? title : (locales?.[lang]?.name ?? `${title}${t(lang, 'lobby.untranslated')}`);
         const name = lang === 'zh-TW' && title.endsWith(')') ? `${title} ` : shown; // 名稱以括號結尾時補空白，例如「心電感應 (合作) 房間」
         const text = [
