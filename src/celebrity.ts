@@ -58,7 +58,7 @@ function createLobby(prev: CelebrityState | undefined, host: string, channel: st
 function questionBoard(s: CelebrityState, text: string, open: boolean): GameEvent {
   return {
     type: 'prompt', kind: 'celebrity', audience: 'channel', ref: `celebrity:${s.roundId}`, text,
-    images: [{ url: questionOf(s).photo.url, title: tx(s.lang, 'photo'), linkFallback: true }],
+    uploadedImage: { sourceUrl: questionOf(s).photo.url, title: tx(s.lang, 'photo'), fallback: tx(s.lang, 'photoUnavailable') },
     options: open ? [{ value: `answer:${s.roundId}`, label: tx(s.lang, 'answer') }] : [],
   };
 }

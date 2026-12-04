@@ -4,8 +4,16 @@ import { CELEBRITY_QUESTIONS, TAIWANESE_CELEBRITY_QUESTIONS } from '../src/celeb
 
 const rng = () => 0.99999;
 
+function multiplayer(rounds = 1) {
+  const { state: lobby } = applyCelebrity(undefined, { type: 'new', user: 'U1', channel: 'C1' }, rng);
+  const { state: joined } = applyCelebrity(lobby, { type: 'join', user: 'U2' }, rng);
+  return applyCelebrity(joined, { type: 'start', user: 'U1', rounds }, rng).state;
+}
+
+const timeout = (state: CelebrityState) => applyCelebrity(state, { type: 'timeout', id: state.timers.phase! }, rng);
+
 describe('看圖猜名人', () => {
-  it('200 位名人中有 120 位台灣名人，每張照片有作者、來源和授權', () => {
+  it('200 位名人中有 120 位台灣名人，每張照片有 Commons 圖片網址、作者、來源和授權', () => {
     expect(CELEBRITY_QUESTIONS).toHaveLength(200);
     expect(TAIWANESE_CELEBRITY_QUESTIONS).toHaveLength(120);
     expect(CELEBRITY_QUESTIONS).toEqual(expect.arrayContaining(TAIWANESE_CELEBRITY_QUESTIONS));
@@ -25,9 +33,7 @@ describe('看圖猜名人', () => {
   });
 
   it('揭曉姓名時省略間隔點，兩種寫法都能得分', () => {
-    const { state: lobby } = applyCelebrity(undefined, { type: 'new', user: 'U1', channel: 'C1' }, rng);
-    const { state: joined } = applyCelebrity(lobby, { type: 'join', user: 'U2' }, rng);
-    const { state: started } = applyCelebrity(joined, { type: 'start', user: 'U1', rounds: 1 }, rng);
+    const started = multiplayer();
     const question = CELEBRITY_QUESTIONS.findIndex((q) => q.wikidataId === 'Q2831');
     const { state: first } = applyCelebrity({ ...started, questions: [question] }, { type: 'answer', user: 'U1', text: '麥可·傑克森' }, rng);
     const result = applyCelebrity(first, { type: 'answer', user: 'U2', text: '麥可傑克森' }, rng);
@@ -36,6 +42,62 @@ describe('看圖猜名人', () => {
     expect(result.events).toContainEqual(expect.objectContaining({
       type: 'prompt', text: expect.stringContaining('*麥可傑克森 (Michael Jackson)*'),
     }));
+  });
+
+  it('拒絕局外人與重複作答，保留玩家交的第一個答案', () => {
+    const started = multiplayer();
+    const outsider = applyCelebrity(started, { type: 'answer', user: 'U3', text: 'Taylor Swift' }, rng);
+    expect(outsider.state).toBe(started);
+    expect(outsider.events).toEqual([{ type: 'ephemeral', to: 'U3', text: '你沒有加入這局遊戲。' }]);
+
+    const first = applyCelebrity(started, { type: 'answer', user: 'U1', text: 'Taylor Swift' }, rng);
+    const retry = applyCelebrity(first.state, { type: 'answer', user: 'U1', text: 'Lady Gaga' }, rng);
+    expect(retry.state).toBe(first.state);
+    expect(retry.state.guesses).toEqual([{ user: 'U1', correct: true }]);
+    expect(retry.events).toEqual([{ type: 'ephemeral', to: 'U1', text: '你已經交過這題的答案了。' }]);
+  });
+
+  it('時間到後拒絕作答，只為已交的正確答案計分', () => {
+    const first = applyCelebrity(multiplayer(), { type: 'answer', user: 'U1', text: 'Taylor Swift' }, rng);
+    const reveal = timeout(first.state);
+    expect(reveal.state.phase).toBe('reveal');
+    expect(reveal.state.players.map((player) => player.score)).toEqual([1, 0]);
+    const late = applyCelebrity(reveal.state, { type: 'answer', user: 'U2', text: 'Taylor Swift' }, rng);
+    expect(late.state).toBe(reveal.state);
+    expect(late.events).toEqual([{ type: 'ephemeral', to: 'U2', text: '這題已停止收答案。' }]);
+  });
+
+  it.each([
+    { label: '最高分單獨獲勝', answers: ['Taylor Swift', 'Lady Gaga'], scores: [1, 0], winners: ['U1'] },
+    { label: '最高分同分並列', answers: ['Taylor Swift', '泰勒絲'], scores: [1, 1], winners: ['U1', 'U2'] },
+    { label: '全員 0 分時無人獲勝', answers: ['Lady Gaga', 'Beyoncé'], scores: [0, 0], winners: [] },
+  ])('結算多人對局時 $label', ({ answers, scores, winners }) => {
+    const first = applyCelebrity(multiplayer(), { type: 'answer', user: 'U1', text: answers[0] }, rng);
+    const reveal = applyCelebrity(first.state, { type: 'answer', user: 'U2', text: answers[1] }, rng);
+    expect(reveal.state.phase).toBe('reveal');
+    expect(reveal.state.players.map((player) => player.score)).toEqual(scores);
+    const end = timeout(reveal.state);
+    expect(end.state.phase).toBe('ended');
+    expect(end.events).toContainEqual({ type: 'result', players: ['U1', 'U2'], winners });
+  });
+
+  it('只有房主可以取消，作答中取消會揭曉來源並停止計時', () => {
+    const started = multiplayer(2);
+    const rejected = applyCelebrity(started, { type: 'cancel', user: 'U2' }, rng);
+    expect(rejected.state).toBe(started);
+    expect(rejected.events).toEqual([{ type: 'ephemeral', to: 'U2', text: '只有房主可以取消遊戲。' }]);
+
+    const cancelled = applyCelebrity(started, { type: 'cancel', user: 'U1' }, rng);
+    expect(cancelled.state).toMatchObject({ phase: 'ended', finished: false, round: 1, timers: {} });
+    const question = CELEBRITY_QUESTIONS[started.questions[0]];
+    expect(cancelled.events).toContainEqual(expect.objectContaining({
+      type: 'prompt', text: expect.stringContaining(question.photo.source), options: [],
+    }));
+    expect(cancelled.events).toContainEqual(expect.objectContaining({
+      type: 'prompt', text: expect.stringContaining(question.name['zh-TW']),
+    }));
+    expect(cancelled.events.some((event) => event.type === 'result' || event.type === 'startTimer')).toBe(false);
+    expect(applyCelebrity(cancelled.state, { type: 'timeout', id: started.timers.phase! }, rng).events).toEqual([]);
   });
 
   it('題庫模式會跑完 200 題而且不重複，單人成績不寫入排行榜', () => {

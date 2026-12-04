@@ -8,7 +8,6 @@ import type { GameDef } from './types.js';
 import { parseRoomCommand } from './undercover.js';
 
 const MAX_ROUNDS = CELEBRITY_QUESTIONS.length;
-const RULES = 'https://github.com/eric0324/slack-gamebuddy';
 
 const HELP = [
   '*看圖猜名人指令*',
@@ -58,10 +57,6 @@ export const celebrity = {
       name: 'Guess the Celebrity', players: `1–${MAX_CELEBRITY_PLAYERS} players`,
       desc: 'Identify entertainers and political figures from around the world by their photos', help: HELP_EN,
     },
-  },
-  rulesUrls: {
-    'zh-TW': `${RULES}#${encodeURIComponent('看圖猜名人規則')}`,
-    en: `${RULES}#guess-the-celebrity-rules`,
   },
   apply: applyCelebrity,
   parse,

@@ -11,6 +11,7 @@ import { tx as wwText, wikiUrl as wwWiki } from './i18n/games/werewolf.js';
 import { formatLeaderboard, formatStats, formatSummary, type StatsStore } from './stats.js';
 import { GAMES, type GameKind, type StateOf } from './games/index.js';
 import { DISCUSSIONS, WIKI, type GameDef } from './games/types.js';
+import { downloadCelebrityPhoto } from './celebrityPhoto.js';
 
 type Kind = 'werewolf' | GameKind;
 type Panel = { url?: string; user: string }; // 這次按鈕所在的私下訊息：response_url 和按的人
@@ -32,6 +33,9 @@ export interface SlackClient {
   views: {
     open(args: any): Promise<any>;
   };
+  filesUploadV2?(args: { file: Buffer; filename: string; title: string }): Promise<{
+    files: { files?: { id?: string }[] }[];
+  }>;
 }
 
 export interface HostOptions {
@@ -44,6 +48,7 @@ export interface HostOptions {
   crew?: CrewStore; // 星際探險隊的頻道戰役進度
   langs?: LangStore; // 頻道語系；沒給就用記憶體 (測試用)
   checkImage?: (url: string) => Promise<boolean>; // 投稿梗圖時確認網址是圖片
+  fetchPhoto?: typeof fetch;
 }
 
 const postJson = async (url: string, payload: object) => {
@@ -210,6 +215,7 @@ export class GameHost {
   private lobbyTs = new Map<string, string>();
   private boardTs = new Map<string, string>(); // 機密代號的牌桌訊息
   private promptTs = new Map<string, { ref: string; ts: string }>(); // 帶 ref 的頻道 prompt：同一個 ref 就更新同一則
+  private uploadedPhotos = new Map<string, string>(); // Wikimedia 圖片網址 → Slack 檔案 ID
   private names = new Map<string, string>();
   private dms = new Map<string, string>(); // user → 私訊頻道
   private wolfChats = new Map<string, { users: string; id: string }>(); // 遊戲頻道 → 狼人多人私訊
@@ -221,6 +227,7 @@ export class GameHost {
   private crew?: CrewStore;
   private langs: LangStore;
   private checkImage: (url: string) => Promise<boolean>;
+  private fetchPhoto: typeof fetch;
   private setTimer: (fn: () => void, ms: number) => void;
   private respond: (url: string, payload: object) => Promise<void>;
 
@@ -235,6 +242,7 @@ export class GameHost {
     this.crew = opts.crew;
     this.langs = opts.langs ?? new LangStore(':memory:');
     this.checkImage = opts.checkImage ?? checkImage;
+    this.fetchPhoto = opts.fetchPhoto ?? fetch;
     this.setTimer = opts.setTimer ?? ((fn, ms) => void setTimeout(fn, ms));
     this.respond = opts.respond ?? postJson;
   }
@@ -531,6 +539,23 @@ export class GameHost {
       .catch((err) => (console.error('[werewolf] response_url failed', err), false));
   }
 
+  private async uploadPhoto(sourceUrl: string): Promise<string | undefined> {
+    const cached = this.uploadedPhotos.get(sourceUrl);
+    if (cached) return cached;
+    if (!this.client.filesUploadV2) return undefined;
+    try {
+      const photo = await downloadCelebrityPhoto(sourceUrl, this.fetchPhoto);
+      const result = await this.client.filesUploadV2({ ...photo, title: 'Quiz photo' });
+      const id = result.files[0]?.files?.[0]?.id;
+      if (!id) throw new Error('Slack did not return a file ID');
+      this.uploadedPhotos.set(sourceUrl, id);
+      return id;
+    } catch (err) {
+      console.error('[celebrity] photo upload failed', err);
+      return undefined;
+    }
+  }
+
   private async send(channel: string, event: GameEvent, kind: Kind, triggerId?: string, panel?: Panel) {
     const e = 'text' in event && typeof event.text === 'string' ? ({ ...event, text: slackText(this.quietNames(event.text)) } as GameEvent) : event;
     const chat = this.client.chat;
@@ -567,22 +592,29 @@ export class GameHost {
         const size = e.perRow ?? elements.length;
         const rows = Array.from({ length: Math.ceil(elements.length / size) }, (_, r) => elements.slice(r * size, r * size + size));
         const actions = rows.map((row) => ({ type: 'actions', elements: row }));
-        const images = (e.images ?? []).map((img) => ({ type: 'image', image_url: img.url, alt_text: img.title, title: { type: 'plain_text', text: img.title } }));
-        const blocks = [{ type: 'section', text: { type: 'mrkdwn', text: e.text } }, ...images, ...actions];
-        // 圖片壞掉時 Slack 會拒絕整則訊息：改發文字版，依編號附上圖片網址，按鈕照常
+        const photo = e.uploadedImage;
+        const fileId = photo && await this.uploadPhoto(photo.sourceUrl);
+        const images = [
+          ...(e.images ?? []).map((img) => ({ type: 'image', image_url: img.url, alt_text: img.title, title: { type: 'plain_text', text: img.title } })),
+          ...(photo && fileId ? [{ type: 'image', slack_file: { id: fileId }, alt_text: photo.title }] : []),
+        ];
+        const fallback = [e.text, ...(e.images ?? []).map((img) => `${img.title}. ${img.url}`), ...(photo ? [photo.fallback] : [])].join('\n');
+        const text = photo && !fileId ? fallback : e.text;
+        const blocks = [{ type: 'section', text: { type: 'mrkdwn', text } }, ...images, ...actions];
+        // 上傳的題目照片若無法顯示，備援訊息只顯示提示。
         const withImages = async (send: (text: string, blocks: unknown[]) => Promise<any>) => {
-          if (!images.length) return send(e.text, blocks);
+          if (!images.length) return send(text, blocks);
           try {
-            return await send(e.text, blocks);
+            return await send(text, blocks);
           } catch (err) {
             console.error('[werewolf] image prompt failed', err);
-            const text = [e.text, ...e.images!.map((img) => img.linkFallback ? `<${img.url}|${img.title}>` : `${img.title}. ${img.url}`)].join('\n');
-            return send(text, [{ type: 'section', text: { type: 'mrkdwn', text } }, ...actions]);
+            if (photo) this.uploadedPhotos.delete(photo.sourceUrl);
+            return send(fallback, [{ type: 'section', text: { type: 'mrkdwn', text: fallback } }, ...actions]);
           }
         };
         // 只讓某人看到的按鈕選單 (例如花火的給提示)
         if (e.audience === 'ephemeral') {
-          if (await this.replacePanel(panel, e, e.user!, e.text, blocks)) return;
+          if (await this.replacePanel(panel, e, e.user!, text, blocks)) return;
           await withImages((text, blocks) => chat.postEphemeral({ channel, user: e.user!, text, blocks }));
           return;
         }
@@ -658,7 +690,7 @@ export class GameHost {
         const lang = this.gameLang(channel, kind);
         const locales = kind === 'werewolf' ? CATALOG[0].locales : def?.locales; // 狼人殺的翻譯在大廳那一列
         const en = lang === 'en' ? locales?.en : undefined; // 英文 wiki 頁面是「<英文名稱>-Rules」
-        const rules = def?.rulesUrls?.[lang] ?? `${WIKI}/${encodeURI(en ? `${en.name.replaceAll(' ', '-')}-Rules` : `${title.replaceAll(' ', '-')}-遊戲規則`)}`;
+        const rules = `${WIKI}/${encodeURI(en ? `${en.name.replaceAll(' ', '-')}-Rules` : `${title.replaceAll(' ', '-')}-遊戲規則`)}`;
         const shown = lang === 'zh-TW' ? title : (locales?.[lang]?.name ?? `${title}${t(lang, 'lobby.untranslated')}`);
         const name = lang === 'zh-TW' && title.endsWith(')') ? `${title} ` : shown; // 名稱以括號結尾時補空白，例如「心電感應 (合作) 房間」
         const text = [
