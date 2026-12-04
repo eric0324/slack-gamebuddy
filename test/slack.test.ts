@@ -1055,7 +1055,7 @@ describe('game-commands: 花火', () => {
 
 describe('game-commands: 遊戲大廳', () => {
   const lastEph = (calls: Call[]) => calls.filter((c) => c.method === 'chat.postEphemeral').at(-1)!.args;
-  const KINDS = ['werewolf', 'undercover', 'spyfall', 'avalon', 'codenames', 'liarsdice', 'justone', 'coup', 'hanabi', 'wavelength', 'decrypto', 'wavecoop', 'insider', 'skull', 'nimmt', 'loveletter', 'cockroach', 'chameleon', 'nothanks', 'taboo', 'sushigo', 'meme', 'herd', 'kittens', 'criminal', 'wager', 'incan', 'dixit', 'citadels', 'emoji', 'crew', 'saboteur', 'forsale', 'machikoro', 'splendor', 'deception', 'sameword', 'sync', 'math', 'colorduel'];
+  const KINDS = ['werewolf', 'undercover', 'spyfall', 'avalon', 'codenames', 'liarsdice', 'justone', 'coup', 'hanabi', 'wavelength', 'decrypto', 'wavecoop', 'insider', 'skull', 'nimmt', 'loveletter', 'cockroach', 'chameleon', 'nothanks', 'taboo', 'sushigo', 'meme', 'herd', 'kittens', 'criminal', 'wager', 'incan', 'dixit', 'citadels', 'emoji', 'crew', 'saboteur', 'forsale', 'machikoro', 'splendor', 'deception', 'sameword', 'sync', 'math'];
 
   const TABS = ['deduction', 'bluff', 'party', 'team', 'coop', 'strategy'];
   const TAB_GAMES: Record<string, string[]> = {
@@ -1064,7 +1064,7 @@ describe('game-commands: 遊戲大廳', () => {
     party: ['meme', 'herd', 'wager', 'dixit', 'emoji', 'math'],
     team: ['codenames', 'wavelength', 'decrypto', 'taboo'],
     coop: ['justone', 'hanabi', 'wavecoop', 'crew', 'sameword', 'sync'],
-    strategy: ['nimmt', 'nothanks', 'sushigo', 'kittens', 'incan', 'citadels', 'forsale', 'machikoro', 'splendor', 'colorduel'],
+    strategy: ['nimmt', 'nothanks', 'sushigo', 'kittens', 'incan', 'citadels', 'forsale', 'machikoro', 'splendor'],
   };
   const openButtons = (blocks: any[]) => blocks.filter((b) => b.accessory).map((b) => b.accessory);
   const tabButtons = (blocks: any[]) => blocks.find((b) => b.type === 'actions')!.elements;
@@ -2679,117 +2679,5 @@ describe('game-commands: 口算擂台', () => {
     }
     expect(st().phase).toBe('ended');
     expect(stats.summary('C1', 'U2')).toEqual([{ kind: 'math', games: 1, wins: 1, best: null }]);
-  });
-});
-
-describe('Slack：色階對決', () => {
-  it('用大廳和視窗玩完五回合，私下出牌、同一串文翻牌並記戰績', async () => {
-    const { client, calls } = fakeClient();
-    const stats = new StatsStore(':memory:');
-    const host = new GameHost(client, { rng: () => 0, stats });
-    const channel = 'C1';
-    const click = (kind: string, value: string, user: string) =>
-      host.button(`ww:${kind}:0`, `${channel}|${value}`, user, user, 'TRIGGER');
-    const privateButtons = (user: string): { action_id: string; value: string; text: { text: string } }[] => calls
-      .filter((call) => call.method === 'chat.postEphemeral' && call.args.user === user)
-      .flatMap(buttonsOf);
-    const play = (user: string, slot: number) => {
-      const button = privateButtons(user).filter((b) => b.value.endsWith(`:${slot}`)).at(-1)!;
-      return host.button(button.action_id, button.value, user, user);
-    };
-
-    await click('lobbyOpen', 'colorduel', 'U1');
-    const room = calls.find((call) => call.method === 'chat.postMessage')!;
-    expect(room.args.text).toContain('色階對決');
-    expect(room.args.text).toContain(`https://github.com/eric0324/slack-gamebuddy#${encodeURIComponent('色階對決規則')}`);
-    expect(buttonsOf(room).map((b: { value: string }) => b.value)).toEqual(['C1|join', 'C1|leave', 'C1|start']);
-    await click('join', 'join', 'U2');
-    await click('start', 'start', 'U1');
-
-    const root = calls.find((call) => call.method === 'chat.postMessage' && call.args.text.includes('色階對決開始'))!;
-    expect(root.args.thread_ts).toBeUndefined();
-    await click('start', 'start', 'U2');
-    expect(calls.at(-1)).toMatchObject({
-      method: 'chat.postEphemeral', args: { user: 'U2', text: '遊戲已經開始了。' },
-    });
-    await host.game(channel, 'U1', 'U1', 'colorduel hand');
-    const setupButton = privateButtons('U1').at(-1)!;
-    await host.button(setupButton.action_id, setupButton.value, 'U1', 'U1', 'TRIGGER');
-    const view = calls.find((call) => call.method === 'views.open')!.args.view;
-    expect(view.private_metadata).toBe('C1|1');
-    await host.modal(view.callback_id, view.private_metadata, 'U1', 'U1', ['0 1 4 6 7']);
-    await host.game(channel, 'U2', 'U2', 'colorduel set 0 0 1 4 6');
-
-    const startIndex = calls.length;
-    await play('U1', 4);
-    const lead = calls.slice(startIndex).filter((call) => call.method === 'chat.postMessage');
-    expect(lead).toHaveLength(1);
-    expect(lead[0].args).toMatchObject({ thread_ts: '2', text: '<@U1> 亮出 🔵。輪到 <@U2> 出牌。' });
-    const replyOptions = privateButtons('U2').filter((b) => b.value.includes('|pick:'));
-    expect(replyOptions.map((b) => b.text.text)).toEqual(['🔵 0', '🟣 0', '🟡 1', '🟣 4', '🔵 6']);
-    await play('U2', 0);
-    for (const [slotA, slotB] of [[0, 1], [1, 2], [2, 3], [3, 4]]) {
-      const aFirst = host.state('colorduel', channel)!.leader === 0;
-      await play(aFirst ? 'U1' : 'U2', aFirst ? slotA : slotB);
-      await play(aFirst ? 'U2' : 'U1', aFirst ? slotB : slotA);
-    }
-
-    const thread = calls.filter((call) => call.method === 'chat.postMessage' && call.args.thread_ts === '2');
-    expect(thread.filter((call) => call.args.text.includes(' vs '))).toHaveLength(5);
-    expect(thread.at(-1)?.args.text).toBe('🏁 五回合結束，<@U1> 獲勝！');
-    expect(host.state('colorduel', channel)?.players.map((p) => p.hand)).toEqual([Array(5).fill(null), Array(5).fill(null)]);
-    expect(stats.summary(channel, 'U1')).toEqual([{ kind: 'colorduel', games: 1, wins: 1, best: null }]);
-
-    await click('rematch', 'rematch', 'U1');
-    await click('join', 'join', 'U2');
-    await click('start', 'start', 'U1');
-    await host.modal(view.callback_id, view.private_metadata, 'U1', 'U1', ['0 1 4 6 7']);
-    expect(host.state('colorduel', channel)?.players[0].hand).toEqual([]);
-  });
-
-  it('開局後只能由玩家取消，並在串文公告及釋放頻道', async () => {
-    const { client, calls } = fakeClient();
-    const stats = new StatsStore(':memory:');
-    const host = new GameHost(client, { rng: () => 0, stats });
-    const channel = 'C1';
-    const game = (user: string, sub: string) => host.game(channel, user, user, `colorduel ${sub}`);
-    await game('U1', 'new');
-    await host.button('ww:join:0', 'C1|join', 'U2', 'U2');
-    await game('U1', 'start');
-    await game('U1', 'set 0 1 4 6 7');
-    await game('U2', 'set 0 0 1 4 6');
-    const lead = buttonsOf(calls.at(-1)!).at(-1)!;
-    await host.button(lead.action_id, lead.value, 'U1', 'U1');
-    const active = host.state('colorduel', channel);
-    expect(active?.phase).toBe('reply');
-
-    await game('U3', 'cancel');
-    expect(host.state('colorduel', channel)).toBe(active);
-    expect(calls.at(-1)).toMatchObject({
-      method: 'chat.postEphemeral', args: { user: 'U3', text: '你不在這一局。' },
-    });
-    await game('U2', 'cancel');
-    expect(calls.at(-1)).toMatchObject({
-      method: 'chat.postMessage', args: { thread_ts: '2', text: '🛑 <@U2> 已取消對局。' },
-    });
-    expect(host.state('colorduel', channel)).toMatchObject({ phase: 'ended', finished: false, leadCard: undefined });
-    expect(stats.summary(channel, 'U1')).toEqual([]);
-    expect(stats.summary(channel, 'U2')).toEqual([]);
-    await game('U2', 'new');
-    expect(host.state('colorduel', channel)).toMatchObject({ phase: 'lobby', host: 'U2' });
-  });
-
-  it('英文頻道的房間、配置和視窗使用英文', async () => {
-    const { host, calls } = setup();
-    const game = (user: string, text: string) => host.game('C1', user, user, text);
-    await game('U1', 'lang en');
-    await game('U1', 'colorduel new');
-    expect(calls.at(-1)?.args.text).toContain('https://github.com/eric0324/slack-gamebuddy#color-duel-rules');
-    await host.button('ww:join:0', 'C1|join', 'U2', 'U2');
-    await game('U1', 'colorduel start');
-    expect(calls.some((call) => call.args.text?.includes('Color Duel begins!'))).toBe(true);
-    expect(calls.some((call) => call.args.text?.includes('Privately choose 5 integers'))).toBe(true);
-    await host.button('ww:colorduel:0', 'C1|setup:1', 'U1', 'U1', 'TRIGGER');
-    expect(calls.at(-1)?.args.view.title.text).toBe('Set your five cards');
   });
 });
