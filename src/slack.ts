@@ -40,6 +40,21 @@ export interface SlackClient {
 
 type CelebrityQuestionChat = Pick<SlackClient['chat'], 'postMessage' | 'update'>;
 const MAX_QUESTION_RETRY_WAIT_MS = 15_000;
+const DEFAULT_RATE_LIMIT_WAIT_MS = 1_000;
+
+function celebrityRateLimitWaitMs(err: unknown): number | undefined {
+  let retryAfter: number | undefined;
+  if (err instanceof webApi.WebAPIRateLimitedError) {
+    retryAfter = err.retryAfter;
+  } else if (err instanceof webApi.WebAPIPlatformError && ['rate_limited', 'ratelimited'].includes(err.data.error)) {
+    retryAfter = err.data.response_metadata?.retryAfter;
+  } else {
+    return undefined;
+  }
+  return typeof retryAfter === 'number' && Number.isFinite(retryAfter) && retryAfter >= 0
+    ? Math.ceil(retryAfter * 1_000)
+    : DEFAULT_RATE_LIMIT_WAIT_MS;
+}
 
 export interface HostOptions {
   rng?: Rng;
@@ -595,8 +610,9 @@ export class GameHost {
       try {
         return await this.celebrityQuestionChat[method](args);
       } catch (err) {
-        if (err instanceof webApi.WebAPIRateLimitedError) {
-          const availableAt = Date.now() + Math.ceil(err.retryAfter * 1_000);
+        const retryWait = celebrityRateLimitWaitMs(err);
+        if (retryWait !== undefined) {
+          const availableAt = Date.now() + retryWait;
           this.celebrityChatAvailableAt.set(key, Math.max(availableAt, this.celebrityChatAvailableAt.get(key) ?? 0));
         }
         throw err;
@@ -607,8 +623,8 @@ export class GameHost {
     } catch (err) {
       const retryableEdit = method === 'update' && (err instanceof webApi.WebAPIRequestError
         || (err instanceof webApi.WebAPIHTTPError && err.statusCode >= 500));
-      // 429 代表 Slack 尚未處理請求。網路逾時只能重試已取得 ts 的編輯。
-      if (!retry || (!(err instanceof webApi.WebAPIRateLimitedError) && !retryableEdit)) throw err;
+      // Slack 明確回傳限速時可重試。網路逾時只能重試已取得 ts 的編輯。
+      if (!retry || (celebrityRateLimitWaitMs(err) === undefined && !retryableEdit)) throw err;
       if (retryableEdit) await wait(250);
       return attempt();
     }
@@ -658,8 +674,7 @@ export class GameHost {
       await this.dispatchGame('celebrity', channel, action);
     } catch (err) {
       console.error('[celebrity] Question post failed', err);
-      rateLimited = err instanceof webApi.WebAPIRateLimitedError
-        || (err instanceof webApi.WebAPIPlatformError && ['rate_limited', 'ratelimited'].includes(err.data.error));
+      rateLimited = celebrityRateLimitWaitMs(err) !== undefined;
     } finally {
       if (ts && !published) {
         const closed = celebrityText(state.lang, 'closed');

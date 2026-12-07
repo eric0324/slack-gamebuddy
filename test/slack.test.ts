@@ -2801,6 +2801,31 @@ describe('Slack：看圖猜名人', () => {
     expect(setTimer).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 25_000);
   });
 
+  it('Slack 回應本文回傳 rate_limited 且未指定等待時間時，等一秒再重試原題', async () => {
+    const { client, calls } = fakeClient();
+    const requestTimes: number[] = [];
+    const fetchSlack = vi.fn(async () => {
+      requestTimes.push(Date.now());
+      if (requestTimes.length === 1) return Response.json({ ok: false, error: 'rate_limited' });
+      return Response.json({ ok: true, ts: '2' });
+    });
+    const { chat } = new webApi.WebClient(undefined, {
+      fetch: fetchSlack, retryConfig: { retries: 0 }, rejectRateLimitedCalls: true,
+    });
+    const setTimer = vi.fn();
+    const host = new GameHost(client, {
+      rng: () => 0.99999, setTimer, celebrityQuestionChat: { ...client.chat, postMessage: chat.postMessage },
+    });
+
+    await host.game('C1', 'U1', 'alice', 'celebrity new');
+    await host.game('C1', 'U1', 'alice', 'celebrity start');
+    expect(host.state('celebrity', 'C1')).toMatchObject({ phase: 'question', round: 1, roundId: 1 });
+    expect(fetchSlack).toHaveBeenCalledTimes(2);
+    expect(requestTimes[1] - requestTimes[0]).toBeGreaterThanOrEqual(1_000);
+    expect(calls.at(-1)?.args.blocks).toContainEqual({ type: 'image', image_url: firstPhoto, alt_text: '本題照片' });
+    expect(setTimer).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 25_000);
+  });
+
   it('貼題更新逾時時用相同 ts 重試，確認後才開始計時', async () => {
     const { client, calls } = fakeClient();
     const setTimer = vi.fn();
@@ -2854,10 +2879,15 @@ describe('Slack：看圖猜名人', () => {
     expect(host.state('sameword', 'C1')?.phase).toBe('lobby');
   });
 
-  it('一個頻道的貼題限速不影響另一個頻道出題', async () => {
+  it.each([
+    ['HTTP 429', new webApi.WebAPIRateLimitedError(60)],
+    ['回應本文 ratelimited', new webApi.WebAPIPlatformError({
+      ok: false, error: 'ratelimited', response_metadata: { retryAfter: 60 },
+    })],
+  ] as const)('%s 只限制收到貼題限速的頻道', async (_, rateLimit) => {
     const { client, calls } = fakeClient();
     const postMessage = vi.fn(async (args) => {
-      if (args.channel === 'C1') throw new webApi.WebAPIRateLimitedError(60);
+      if (args.channel === 'C1') throw rateLimit;
       return client.chat.postMessage(args);
     });
     const setTimer = vi.fn();
