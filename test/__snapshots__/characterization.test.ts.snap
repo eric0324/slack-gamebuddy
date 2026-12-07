@@ -1166,7 +1166,7 @@ exports[`重構安全網 > 每款遊戲的指令說明 1`] = `
 📖 完整說明：<https://github.com/eric0324/slack-gamebuddy/wiki|wiki>",
   "celebrity": "*看圖猜名人指令*
 • \`/game celebrity new\` 開房。
-• \`/game celebrity start [回合數]\` 由房主開局。預設 10 題，可指定 1～200 題。
+• \`/game celebrity start\` 由房主開局，每局固定 10 題。
 • 按「作答」或用 \`/game celebrity answer <名字>\` 私下交答案。每題 25 秒，只能答一次。
 • \`/game celebrity cancel\` 由房主取消遊戲。
 支援中英文姓名與常見別名。每答對一題得 1 分，最高分獲勝。

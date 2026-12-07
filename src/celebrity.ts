@@ -6,7 +6,7 @@ import type { Lang } from './i18n/index.js';
 
 export const CELEBRITY_TITLE = '看圖猜名人';
 export const MAX_CELEBRITY_PLAYERS = 8;
-export const DEFAULT_CELEBRITY_ROUNDS = 10;
+export const CELEBRITY_ROUNDS = 10;
 export const CELEBRITY_ANSWER_SECONDS = 25;
 const REVEAL_MS = 4_000;
 const MAX_ANSWER_LENGTH = 80;
@@ -29,7 +29,7 @@ export interface CelebrityState {
 type RoomAction = { type: 'new' | 'rematch'; user: string; channel: string; lang?: Lang };
 type GameAction =
   | { type: 'join' | 'leave' | 'cancel' | 'addBot' | 'removeBot'; user: string }
-  | { type: 'start'; user: string; rounds?: number }
+  | { type: 'start'; user: string }
   | { type: 'openAnswer'; user: string; roundId: number }
   | { type: 'answer'; user: string; text: string; roundId?: number }
   | { type: 'timeout'; id: number };
@@ -81,13 +81,11 @@ function nextQuestion(c: Ctx) {
   startTimer(c, CELEBRITY_ANSWER_SECONDS * 1000);
 }
 
-function start(c: Ctx, user: string, rounds = DEFAULT_CELEBRITY_ROUNDS): boolean {
+function start(c: Ctx, user: string): boolean {
   const { s } = c;
   if (s.phase !== 'lobby') return false;
   if (user !== s.host) return reply(c, user, tx(s.lang, 'onlyHost'));
-  const max = CELEBRITY_QUESTIONS.length;
-  if (!Number.isInteger(rounds) || rounds < 1 || rounds > max) return reply(c, user, tx(s.lang, 'badRounds', { max }));
-  s.questions = shuffle(CELEBRITY_QUESTIONS.map((_, i) => i), c.rng).slice(0, rounds);
+  s.questions = shuffle(CELEBRITY_QUESTIONS.map((_, i) => i), c.rng).slice(0, CELEBRITY_ROUNDS);
   nextQuestion(c);
   c.events.unshift(lobbyEvent(CELEBRITY_TITLE, s));
   return true;
@@ -184,7 +182,7 @@ function handle(c: Ctx, action: GameAction): boolean {
       if (isBot(action.user)) return reply(c, action.user, tx(s.lang, 'noBots'));
       return joinRoom(c, CELEBRITY_TITLE, action.user, MAX_CELEBRITY_PLAYERS, newPlayer);
     case 'leave': return leaveRoom(c, CELEBRITY_TITLE, action.user);
-    case 'start': return start(c, action.user, action.rounds);
+    case 'start': return start(c, action.user);
     case 'addBot':
     case 'removeBot': return reply(c, action.user, tx(s.lang, 'noBots'));
     case 'cancel':

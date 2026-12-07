@@ -43,7 +43,7 @@ Supported games:
 - **Same Word** (`/game sameword`): 3-10 players (no bots). Co-op word association: everyone writes a word in secret and reveals together, then keeps associating from last round's words until all of you write the same one.
 - **In Sync** (`/game sync`): 2-8 players (no bots). Co-op: 10 multiple-choice questions from 13 themes; everyone picks the answer most like them, reveal together and see how often you all pick the same.
 - **Math Duel** (`/game math`): 2-8 players (no bots). Race to do mental math: compare fractions or solve arithmetic on Easy to Hard, or calculus on Hell. Correct answers score 10 points plus a bonus for answering first.
-- **Guess the Celebrity** (`/game celebrity`): 1–8 players. Identify entertainers and athletes from 200 photos, using a name or a common alias.
+- **Guess the Celebrity** (`/game celebrity`): 1–8 players. Each game draws 10 photos from a pool of 200 entertainers and athletes. Answer with a name or a common alias.
 
 Type `/game` to open the game lobby (only you can see it). Switch categories with the buttons at the top (Hidden Roles, Bluffing, Party, Team vs Team, Co-op, Strategy) and press "Start a room" next to a game — no commands to memorize. The room announcement links to that game's rules. For games that support bots, the host can press "🤖 +" / "🤖 -" on the room announcement to add or remove bots.
 

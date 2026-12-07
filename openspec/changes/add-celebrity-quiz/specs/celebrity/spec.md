@@ -2,17 +2,17 @@
 
 ### Requirement: 開房與出題
 
-系統 SHALL 提供 `/game celebrity new` 以開啟 1～8 人的房間。房主可用 `/game celebrity start [回合數]` 開始遊戲。系統 SHALL 從 200 位名人的固定題庫隨機出題，其中 120 位來自台灣，80 位來自其他地區。題庫收錄藝人和運動員。同一局不重複出題。預設 10 回合，可指定 1～200 回合，每回合顯示一張人物照片。
+系統 SHALL 提供 `/game celebrity new` 以開啟 1～8 人的房間。房主可用 `/game celebrity start` 開始遊戲。系統 SHALL 從 200 位名人的固定題庫隨機選出 10 道不同的題目，每回合顯示一張人物照片。題庫收錄藝人和運動員，其中 120 位來自台灣，80 位來自其他地區。
 
-#### Scenario: 開始預設回合數
+#### Scenario: 開始固定 10 題
 
-- **WHEN** 房主在已開啟的房間按下「開始」
+- **WHEN** 房主在已開啟的房間按下「開始」或輸入 `/game celebrity start`
 - **THEN** 系統關閉房間加入功能並送出第一張照片，本局共 10 回合
 
-#### Scenario: 玩完整題庫
+#### Scenario: 開局指令帶有回合數
 
-- **WHEN** 房主輸入 `/game celebrity start 200`
-- **THEN** 系統以隨機順序出完 200 道不同的題目
+- **WHEN** 房主輸入 `/game celebrity start 20`
+- **THEN** 系統私下顯示固定 10 題的指令說明，房間繼續等待開局
 
 ### Requirement: 作答與得分
 

@@ -5,7 +5,7 @@ Identify an entertainer or athlete from a photo in Slack. The 200-question bank 
 ## Play
 
 1. Open a room with `/game celebrity new` or find the game in the Party tab of `/game`. A room supports one to eight players.
-2. The host can press Start for 10 rounds or use `/game celebrity start 20` to choose a round count from 1 to 200.
+2. The host presses Start or runs `/game celebrity start`. Each game has 10 rounds.
 3. Each round shows one photo. Press **Answer** or type `/game celebrity answer <name>` within 25 seconds. Each player can submit one answer per round. The game accepts Chinese names, English names, and aliases in the question bank.
 
 The answer and photo credits appear once everyone has answered or time expires. Each correct answer is worth one point. The highest score wins, with tied leaders sharing the win. Solo games show your score. Completed multiplayer games count toward stats.

@@ -2750,7 +2750,7 @@ describe('Slack：看圖猜名人', () => {
     for (const finish of ['answer Taylor Swift', 'cancel']) {
       const { host, calls, downloads, uploads } = photoGame({ failure });
       await host.game('C1', 'U1', 'alice', 'celebrity new');
-      await host.game('C1', 'U1', 'alice', 'celebrity start 1');
+      await host.game('C1', 'U1', 'alice', 'celebrity start');
       const question = calls.at(-1)!;
       expect(question.args.text).toContain('本題照片暫時無法顯示。');
       const payload = JSON.stringify(question.args);
@@ -2789,7 +2789,7 @@ describe('Slack：看圖猜名人', () => {
     await host.game('C2', 'U2', 'bob', 'sameword start');
     const word = calls.filter((c) => c.args.channel === 'C2').flatMap(buttonsOf)
       .find((button) => button.action_id.startsWith('ww:sameword:'))!;
-    const start = host.game('C1', 'U1', 'alice', 'celebrity start 1');
+    const start = host.game('C1', 'U1', 'alice', 'celebrity start');
     await vi.waitFor(() => expect(uploadQuizPhoto).toHaveBeenCalledOnce());
     try {
       const help = host.game('C2', 'U2', 'bob', 'sameword help');
@@ -2818,7 +2818,8 @@ describe('Slack：看圖猜名人', () => {
     };
 
     await host.game(channel, 'U1', 'alice', 'celebrity new');
-    await host.game(channel, 'U1', 'alice', 'celebrity start 2');
+    await host.button('ww:start:2', 'C1|start', 'U1', 'alice');
+    expect(state().questions).toHaveLength(10);
     const [first] = buttonsOf(calls.at(-1)!);
     await host.button(first.action_id, first.value, 'U1', 'alice', 'TRIGGER');
     const previous = calls.at(-1)!.args.view;
@@ -2852,10 +2853,17 @@ describe('Slack：看圖猜名人', () => {
 
     await command('U1', 'new');
     await host.button('ww:join:0', 'C1|join', 'U2', 'U2');
-    await command('U1', 'start 2');
+    await command('U1', 'start 20');
+    expect(state().phase).toBe('lobby');
+    expect(calls.at(-1)).toMatchObject({
+      method: 'chat.postEphemeral',
+      args: { user: 'U1', text: expect.stringContaining('每局固定 10 題') },
+    });
+    await command('U1', 'start');
     const [first, second] = CELEBRITY_QUESTIONS;
     const question = calls.at(-1)!;
     expect(question.method).toBe('chat.postMessage');
+    expect(question.args.text).toContain('第 1／10 題');
     expect(downloads).toEqual([first.photo.url]);
     expect(uploads[0]).toEqual({ file: expect.any(Buffer), filename: 'quiz-photo.png', title: 'Quiz photo' });
     expect(uploads[0].file.includes(Buffer.from(first.name.en))).toBe(false);
@@ -2889,6 +2897,12 @@ describe('Slack：看圖猜名人', () => {
     expect(calls.at(-1)!.args.text).toContain(second.name.en);
     expect(state().players.map((p) => p.score)).toEqual([1, 1]);
     await timeout();
+    for (let round = 3; round <= 10; round++) {
+      expect(state()).toMatchObject({ phase: 'question', round });
+      await timeout();
+      await timeout();
+    }
+    expect(state().phase).toBe('ended');
     for (const user of ['U1', 'U2']) {
       expect(stats.summary(channel, user)).toEqual([{ kind: 'celebrity', games: 1, wins: 1, best: null }]);
     }

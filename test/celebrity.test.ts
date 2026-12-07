@@ -4,10 +4,10 @@ import { CELEBRITY_QUESTIONS, TAIWANESE_CELEBRITY_QUESTIONS } from '../src/celeb
 
 const rng = () => 0.99999;
 
-function multiplayer(rounds = 1) {
+function multiplayer() {
   const { state: lobby } = applyCelebrity(undefined, { type: 'new', user: 'U1', channel: 'C1' }, rng);
   const { state: joined } = applyCelebrity(lobby, { type: 'join', user: 'U2' }, rng);
-  return applyCelebrity(joined, { type: 'start', user: 'U1', rounds }, rng).state;
+  return applyCelebrity(joined, { type: 'start', user: 'U1' }, rng).state;
 }
 
 const timeout = (state: CelebrityState) => applyCelebrity(state, { type: 'timeout', id: state.timers.phase! }, rng);
@@ -76,13 +76,19 @@ describe('看圖猜名人', () => {
     const reveal = applyCelebrity(first.state, { type: 'answer', user: 'U2', text: answers[1] }, rng);
     expect(reveal.state.phase).toBe('reveal');
     expect(reveal.state.players.map((player) => player.score)).toEqual(scores);
-    const end = timeout(reveal.state);
+    let lastReveal = reveal.state;
+    for (let round = 2; round <= 10; round++) {
+      const nextQuestion = timeout(lastReveal);
+      expect(nextQuestion.state).toMatchObject({ phase: 'question', round });
+      lastReveal = timeout(nextQuestion.state).state;
+    }
+    const end = timeout(lastReveal);
     expect(end.state.phase).toBe('ended');
     expect(end.events).toContainEqual({ type: 'result', players: ['U1', 'U2'], winners });
   });
 
   it('只有房主可以取消，作答中取消會揭曉來源並停止計時', () => {
-    const started = multiplayer(2);
+    const started = multiplayer();
     const rejected = applyCelebrity(started, { type: 'cancel', user: 'U2' }, rng);
     expect(rejected.state).toBe(started);
     expect(rejected.events).toEqual([{ type: 'ephemeral', to: 'U2', text: '只有房主可以取消遊戲。' }]);
@@ -100,7 +106,7 @@ describe('看圖猜名人', () => {
     expect(applyCelebrity(cancelled.state, { type: 'timeout', id: started.timers.phase! }, rng).events).toEqual([]);
   });
 
-  it('題庫模式會跑完 200 題而且不重複，單人成績不寫入排行榜', () => {
+  it('每局出 10 道不同題目，單人成績不寫入排行榜', () => {
     let state: CelebrityState | undefined;
     const act = (action: CelebrityAction) => {
       const result = applyCelebrity(state, action, rng);
@@ -109,23 +115,23 @@ describe('看圖猜名人', () => {
     };
     const timeout = () => act({ type: 'timeout', id: state!.timers.phase! });
     act({ type: 'new', user: 'U1', channel: 'C1' });
-    expect(act({ type: 'start', user: 'U1', rounds: 201 }).state.phase).toBe('lobby');
-    act({ type: 'start', user: 'U1', rounds: 200 });
+    const started = act({ type: 'start', user: 'U1' });
+    expect(started.state.questions).toHaveLength(10);
 
     const seen = new Set<number>();
-    for (let round = 1; round <= 200; round++) {
+    for (let round = 1; round <= 10; round++) {
       expect(state).toMatchObject({ phase: 'question', round });
       seen.add(state!.questions[round - 1]);
       const result = timeout();
       expect(result.state.phase).toBe('reveal');
       expect(result.events).toContainEqual(expect.objectContaining({ type: 'prompt', options: [] }));
       const next = timeout();
-      if (round === 200) {
+      if (round === 10) {
         expect(next.state.phase).toBe('ended');
         expect(next.events.some((e) => e.type === 'result')).toBe(false);
-        expect(next.events).toContainEqual({ type: 'announce', text: '🏁 遊戲結束，200 題中你答對了 0 題。' });
+        expect(next.events).toContainEqual({ type: 'announce', text: '🏁 遊戲結束，10 題中你答對了 0 題。' });
       }
     }
-    expect(seen.size).toBe(200);
+    expect(seen.size).toBe(10);
   });
 });
