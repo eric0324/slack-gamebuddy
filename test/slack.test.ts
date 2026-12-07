@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { webApi } from '@slack/bolt';
 import { GIFS } from '../src/gifs.js';
 import { MEME_IMAGES } from '../src/memeImages.js';
 import { MemeStore } from '../src/memeStore.js';
@@ -2722,37 +2723,135 @@ describe('game-commands: 口算擂台', () => {
 describe('Slack：看圖猜名人', () => {
   const firstPhoto = CELEBRITY_QUESTIONS[0].photo.imageUrl;
 
-  function photoGame({ stats, failure }: { stats?: StatsStore; failure?: 'rejected' | 'unconfirmed' } = {}) {
+  function photoGame({ stats, failure }: { stats?: StatsStore; failure?: 'rejected' | 'unconfirmed' | 'unconfirmed edit' } = {}) {
     const { client, calls } = fakeClient({ badImage: failure === 'rejected' ? firstPhoto : undefined });
     const setTimer = vi.fn();
+    let unconfirmed = failure === 'unconfirmed';
     const host = new GameHost(client, {
       rng: () => 0.99999,
       stats,
       setTimer,
-      celebrityQuestionChat: failure === 'unconfirmed'
-        ? { ...client.chat, postMessage: async () => ({ ok: true }) }
-        : undefined,
+      celebrityQuestionChat: {
+        ...client.chat,
+        postMessage: async (args) => {
+          const posted = await client.chat.postMessage(args);
+          if (unconfirmed) {
+            unconfirmed = false;
+            throw new webApi.WebAPIRequestError(new Error('Timed out after posting'));
+          }
+          return posted;
+        },
+        update: async (args) => {
+          const updated = await client.chat.update(args);
+          if (failure === 'unconfirmed edit' && args.blocks.some((block: any) => block.image_url === firstPhoto)) {
+            throw new webApi.WebAPIRequestError(new Error('Timed out after editing'));
+          }
+          return updated;
+        },
+      },
     });
     return { host, calls, setTimer };
   }
 
-  it.each(['rejected', 'unconfirmed'] as const)('Slack 貼文失敗 %s 時，維持作答關閉並讓房主取消', async (failure) => {
+  it.each(['rejected', 'unconfirmed', 'unconfirmed edit'] as const)('Slack 貼題失敗 %s 時，自動換題並保留 10 題', async (failure) => {
     const first = CELEBRITY_QUESTIONS[0];
     const { host, calls, setTimer } = photoGame({ failure });
     await host.game('C1', 'U1', 'alice', 'celebrity new');
     await host.game('C1', 'U1', 'alice', 'celebrity start');
-    const error = calls.at(-1)!;
-    expect(error.args.text).toContain('本題照片暫時無法顯示。');
-    expect(buttonsOf(error)).toHaveLength(0);
+    const replacements = calls.filter((call) => call.method === 'chat.update' && call.args.text.includes('已換一題'));
+    expect(replacements).toHaveLength(1);
+    const [replacement] = replacements;
+    expect(replacement.args.text).toContain('第 1／10 題');
+    expect(buttonsOf(replacement)).toHaveLength(1);
+    expect(host.state('celebrity', 'C1')).toMatchObject({ phase: 'question', round: 1, roundId: 2, guesses: [] });
+    expect(host.state('celebrity', 'C1')!.questions).toHaveLength(10);
+    expect(host.state('celebrity', 'C1')!.questions[0]).toBe(10);
+    expect(setTimer).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 25_000);
 
-    await host.game('C1', 'U1', 'alice', 'celebrity answer Taylor Swift');
-    expect(calls.at(-1)).toMatchObject({ method: 'chat.postEphemeral', args: { user: 'U1' } });
-    expect(host.state('celebrity', 'C1')).toMatchObject({ phase: 'photoFailed', guesses: [], timers: {} });
-    expect(setTimer).not.toHaveBeenCalled();
-    await host.game('C1', 'U1', 'alice', 'celebrity cancel');
-    expect(host.state('celebrity', 'C1')?.phase).toBe('ended');
+    const placeholders = calls.filter((call) => call.method === 'chat.postMessage' && call.args.text.includes('題目準備中'));
+    expect(placeholders).toHaveLength(2);
+    expect(placeholders.every((call) => call.args.blocks === undefined)).toBe(true);
+    if (failure !== 'unconfirmed') {
+      const failed = calls.filter((call) => call.args.blocks?.some((block: any) => block.image_url === firstPhoto));
+      expect(failed).toHaveLength(failure === 'unconfirmed edit' ? 2 : 1);
+      expect(failed.every((call) => call.args.ts === failed[0].args.ts)).toBe(true);
+      expect(calls).toContainEqual({
+        method: 'chat.update',
+        args: { channel: 'C1', ts: failed[0].args.ts, text: '這題已停止收答案。', blocks: [] },
+      });
+    }
     expect(JSON.stringify(calls)).not.toContain(first.photo.source);
     expect(JSON.stringify(calls)).not.toContain(first.name.en);
+  });
+
+  it('Slack 回傳 429 時等候 Retry-After，再建立一則題目訊息', async () => {
+    const { client, calls } = fakeClient();
+    const postMessage = vi.fn(client.chat.postMessage)
+      .mockRejectedValueOnce(new webApi.WebAPIRateLimitedError(0.01));
+    const setTimer = vi.fn();
+    const host = new GameHost(client, {
+      rng: () => 0.99999, setTimer, celebrityQuestionChat: { ...client.chat, postMessage },
+    });
+
+    await host.game('C1', 'U1', 'alice', 'celebrity new');
+    await host.game('C1', 'U1', 'alice', 'celebrity start');
+    expect(postMessage).toHaveBeenCalledTimes(2);
+    expect(calls.filter((call) => call.method === 'chat.postMessage' && call.args.text.includes('題目準備中'))).toHaveLength(1);
+    expect(host.state('celebrity', 'C1')).toMatchObject({ phase: 'question', round: 1, roundId: 1 });
+    expect(setTimer).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 25_000);
+  });
+
+  it('貼題更新逾時時用相同 ts 重試，確認後才開始計時', async () => {
+    const { client, calls } = fakeClient();
+    const setTimer = vi.fn();
+    let timedOut = false;
+    const update = vi.fn(async (args: Parameters<SlackClient['chat']['update']>[0]) => {
+      const result = await client.chat.update(args);
+      if (!timedOut) {
+        timedOut = true;
+        expect(setTimer).not.toHaveBeenCalled();
+        throw new webApi.WebAPIRequestError(new Error('Timed out after editing'));
+      }
+      return result;
+    });
+    const host = new GameHost(client, {
+      rng: () => 0.99999, setTimer, celebrityQuestionChat: { ...client.chat, update },
+    });
+
+    await host.game('C1', 'U1', 'alice', 'celebrity new');
+    await host.game('C1', 'U1', 'alice', 'celebrity start');
+    expect(update.mock.calls).toHaveLength(2);
+    expect(update.mock.calls[0]).toEqual(update.mock.calls[1]);
+    expect(calls.filter((call) => call.method === 'chat.postMessage' && call.args.text.includes('題目準備中'))).toHaveLength(1);
+    expect(host.state('celebrity', 'C1')).toMatchObject({ phase: 'question', round: 1, roundId: 1 });
+    expect(setTimer).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 25_000);
+  });
+
+  it.each(['outage', 'long rate limit'] as const)('Slack 持續貼題失敗 %s 時，自動釋放頻道', async (failure) => {
+    const { client } = fakeClient();
+    const setTimer = vi.fn();
+    const stats = new StatsStore(':memory:');
+    const postMessage = vi.fn(async (args) => {
+      if (args.text.includes('題目準備中')) {
+        if (failure === 'long rate limit') throw new webApi.WebAPIRateLimitedError(60);
+        throw new webApi.WebAPIRequestError(new Error('Slack unavailable'));
+      }
+      return client.chat.postMessage(args);
+    });
+    const host = new GameHost(client, {
+      rng: () => 0.99999, stats, setTimer, celebrityQuestionChat: { ...client.chat, postMessage },
+    });
+
+    await host.game('C1', 'U1', 'alice', 'celebrity new');
+    await host.button('ww:join:0', 'C1|join', 'U2', 'bob');
+    await host.game('C1', 'U1', 'alice', 'celebrity start');
+    expect(postMessage.mock.calls.filter(([args]) => args.text.includes('題目準備中')))
+      .toHaveLength(failure === 'outage' ? 3 : 1);
+    expect(host.state('celebrity', 'C1')).toMatchObject({ phase: 'ended', finished: false, timers: {} });
+    expect(setTimer).not.toHaveBeenCalled();
+    expect(stats.summary('C1', 'U1')).toEqual([]);
+    await host.game('C1', 'U2', 'bob', 'sameword new');
+    expect(host.state('sameword', 'C1')?.phase).toBe('lobby');
   });
 
   it.each(['post', 'cancel'] as const)('照片貼出前同頻道仍可回覆指令，處理 %s 結果', async (outcome) => {
@@ -2854,7 +2953,7 @@ describe('Slack：看圖猜名人', () => {
     await command('U1', 'start');
     const [first, second] = CELEBRITY_QUESTIONS;
     const question = calls.at(-1)!;
-    expect(question.method).toBe('chat.postMessage');
+    expect(question.method).toBe('chat.update');
     expect(question.args.text).toContain('第 1／10 題');
     expect(JSON.stringify(question.args)).not.toContain(first.name.en);
     expect(JSON.stringify(question.args)).not.toContain(first.photo.source);

@@ -1,4 +1,6 @@
 // Slack adapter：把 slash command 和按鈕轉成 engine action，再把 engine event 轉成 Slack API 呼叫。
+import { setTimeout as wait } from 'node:timers/promises';
+import { webApi } from '@slack/bolt';
 import { applyAction, isBot, MAX_PLAYERS, mention, type Action, type GameEvent, type GameState, type GifKey, type Rng } from './engine.js';
 import { GIFS } from './gifs.js';
 import { checkImage, LIBRARY_COMMANDS, memeLibraryCommand } from './memeLibrary.js';
@@ -36,6 +38,9 @@ export interface SlackClient {
   };
 }
 
+type CelebrityQuestionChat = Pick<SlackClient['chat'], 'postMessage' | 'update'>;
+const MAX_QUESTION_RETRY_WAIT_MS = 15_000;
+
 export interface HostOptions {
   rng?: Rng;
   gifs?: Partial<Record<GifKey, string[]>>;
@@ -46,7 +51,7 @@ export interface HostOptions {
   crew?: CrewStore; // 星際探險隊的頻道戰役進度
   langs?: LangStore; // 頻道語系；沒給就用記憶體 (測試用)
   checkImage?: (url: string) => Promise<boolean>; // 投稿梗圖時確認網址是圖片
-  celebrityQuestionChat?: Pick<SlackClient['chat'], 'postMessage' | 'update'>;
+  celebrityQuestionChat?: CelebrityQuestionChat;
 }
 
 const postJson = async (url: string, payload: object) => {
@@ -218,6 +223,7 @@ export class GameHost {
   private wolfChats = new Map<string, { users: string; id: string }>(); // 遊戲頻道 → 狼人多人私訊
   private queues = new Map<string, Promise<void>>();
   private pendingCelebrityQuestions = new Set<Promise<void>>();
+  private celebrityChatAvailableAt = new Map<keyof CelebrityQuestionChat, number>();
   private rng: Rng;
   private gifs: Partial<Record<GifKey, string[]>>;
   private stats?: StatsStore;
@@ -225,7 +231,7 @@ export class GameHost {
   private crew?: CrewStore;
   private langs: LangStore;
   private checkImage: (url: string) => Promise<boolean>;
-  private celebrityQuestionChat: NonNullable<HostOptions['celebrityQuestionChat']>;
+  private celebrityQuestionChat: CelebrityQuestionChat;
   private setTimer: (fn: () => void, ms: number) => void;
   private respond: (url: string, payload: object) => Promise<void>;
 
@@ -373,6 +379,12 @@ export class GameHost {
     if (state) {
       states.set(channel, state);
       if (state !== prev && isCreation(action)) this.lastKind.set(channel, kind);
+    }
+    const [notice] = events;
+    if (kind === 'celebrity' && action.type === 'questionFailed' && notice?.type === 'announce') {
+      return this.callCelebrityChat('postMessage', { channel, text: slackText(notice.text) })
+        .then(() => undefined)
+        .catch((err) => console.error('[celebrity] Could not announce game end', err));
     }
     return this.deliver(channel, events, kind, triggerId, panel);
   }
@@ -559,6 +571,42 @@ export class GameHost {
       .catch((err) => (console.error('[werewolf] response_url failed', err), false));
   }
 
+  private async callCelebrityChat(
+    method: keyof CelebrityQuestionChat,
+    args: Record<string, unknown>,
+    isCurrent: () => boolean = () => true,
+  ) {
+    const attempt = async () => {
+      if (!isCurrent()) return;
+      const remaining = () => (this.celebrityChatAvailableAt.get(method) ?? 0) - Date.now();
+      const delay = remaining();
+      if (delay > MAX_QUESTION_RETRY_WAIT_MS) throw new webApi.WebAPIRateLimitedError(delay / 1_000);
+      if (delay > 0) await wait(delay);
+      if (!isCurrent()) return;
+      if (remaining() > 0) throw new webApi.WebAPIRateLimitedError(remaining() / 1_000);
+
+      try {
+        return await this.celebrityQuestionChat[method](args);
+      } catch (err) {
+        if (err instanceof webApi.WebAPIRateLimitedError) {
+          const availableAt = Date.now() + Math.ceil(err.retryAfter * 1_000);
+          this.celebrityChatAvailableAt.set(method, Math.max(availableAt, this.celebrityChatAvailableAt.get(method) ?? 0));
+        }
+        throw err;
+      }
+    };
+    try {
+      return await attempt();
+    } catch (err) {
+      const retryableEdit = method === 'update' && (err instanceof webApi.WebAPIRequestError
+        || (err instanceof webApi.WebAPIHTTPError && err.statusCode >= 500));
+      // 429 代表 Slack 尚未處理請求。網路逾時只能重試已取得 ts 的編輯。
+      if (!(err instanceof webApi.WebAPIRateLimitedError) && !retryableEdit) throw err;
+      if (retryableEdit) await wait(250);
+      return attempt();
+    }
+  }
+
   private async postCelebrityQuestion(
     channel: string,
     roundId: number,
@@ -568,32 +616,46 @@ export class GameHost {
   ): Promise<void> {
     const state = this.state('celebrity', channel);
     if (state?.phase !== 'preparing' || state.roundId !== roundId) return;
-    let ts: string;
+    const isCurrent = () => {
+      const current = this.state('celebrity', channel);
+      return current?.phase === 'preparing' && current.roundId === roundId;
+    };
+    let ts: string | undefined;
+    let published = false;
+    let rateLimited = false;
     try {
-      const result = await this.celebrityQuestionChat.postMessage({
-        channel, text, blocks, unfurl_links: false, unfurl_media: false,
-      });
-      if (result.ok === false || typeof result.ts !== 'string' || !result.ts) {
-        throw new Error('Slack did not confirm the question message');
+      const placeholder = celebrityText(state.lang, 'preparing');
+      const result = await this.callCelebrityChat('postMessage', { channel, text: placeholder }, isCurrent);
+      if (!result?.ts || typeof result.ts !== 'string' || result.ok === false) {
+        if (isCurrent()) throw new Error('Slack did not confirm the placeholder message');
+        return;
       }
-      ts = result.ts;
+      const postedTs: string = result.ts;
+      ts = postedTs;
+      if (!isCurrent()) return;
+
+      const update = await this.callCelebrityChat('update', { channel, ts: postedTs, text, blocks }, isCurrent);
+      if (!isCurrent()) return;
+      if (update?.ok !== true) throw new Error('Slack did not confirm the question update');
+      this.promptTs.set(channel, { ref, ts: postedTs });
+      published = true;
+      const action: CelebrityAction = { type: 'questionPublished', roundId };
+      await this.dispatchGame('celebrity', channel, action);
     } catch (err) {
       console.error('[celebrity] Question post failed', err);
-      const failed: CelebrityAction = { type: 'questionFailed', roundId };
-      return this.dispatchGame('celebrity', channel, failed);
+      rateLimited = err instanceof webApi.WebAPIRateLimitedError
+        || (err instanceof webApi.WebAPIPlatformError && ['rate_limited', 'ratelimited'].includes(err.data.error));
+    } finally {
+      if (ts && !published) {
+        const closed = celebrityText(state.lang, 'closed');
+        await this.callCelebrityChat('update', { channel, ts, text: closed, blocks: [] })
+          .catch((err) => console.error('[celebrity] Could not close the question message', err));
+      }
     }
-
-    const current = this.state('celebrity', channel);
-    if (current?.phase !== 'preparing' || current.roundId !== roundId) {
-      const closed = celebrityText(state.lang, 'closed');
-      await this.celebrityQuestionChat.update({
-        channel, ts, text: closed, blocks: [{ type: 'section', text: { type: 'mrkdwn', text: closed } }],
-      });
-      return;
+    if (!published && isCurrent()) {
+      const failed: CelebrityAction = { type: 'questionFailed', roundId, rateLimited };
+      await this.dispatchGame('celebrity', channel, failed);
     }
-    this.promptTs.set(channel, { ref, ts });
-    const published: CelebrityAction = { type: 'questionPublished', roundId };
-    return this.dispatchGame('celebrity', channel, published);
   }
 
   private async send(channel: string, event: GameEvent, kind: Kind, triggerId?: string, panel?: Panel) {
