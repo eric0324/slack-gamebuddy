@@ -216,6 +216,7 @@ export class GameHost {
   private states = new Map<GameKind, Map<string, { phase: string }>>(GAMES.map((g) => [g.kind, new Map()]));
   private lastKind = new Map<string, Kind>(); // 每個頻道最近一局是哪款遊戲
   private lobbyTs = new Map<string, string>();
+  private celebrityRoomTs = new Map<string, string>(); // 留下已關閉的房間公告，供出題失敗時更新
   private boardTs = new Map<string, string>(); // 機密代號的牌桌訊息
   private promptTs = new Map<string, { ref: string; ts: string }>(); // 帶 ref 的頻道 prompt：同一個 ref 就更新同一則
   private names = new Map<string, string>();
@@ -223,7 +224,7 @@ export class GameHost {
   private wolfChats = new Map<string, { users: string; id: string }>(); // 遊戲頻道 → 狼人多人私訊
   private queues = new Map<string, Promise<void>>();
   private pendingCelebrityQuestions = new Set<Promise<void>>();
-  private celebrityChatAvailableAt = new Map<keyof CelebrityQuestionChat, number>();
+  private celebrityChatAvailableAt = new Map<string, number>();
   private rng: Rng;
   private gifs: Partial<Record<GifKey, string[]>>;
   private stats?: StatsStore;
@@ -378,13 +379,17 @@ export class GameHost {
     const { state, events } = def.apply(prev, action, this.rng);
     if (state) {
       states.set(channel, state);
-      if (state !== prev && isCreation(action)) this.lastKind.set(channel, kind);
+      if (state !== prev && isCreation(action)) {
+        this.lastKind.set(channel, kind);
+        if (kind === 'celebrity') this.celebrityRoomTs.delete(channel);
+      }
     }
     const [notice] = events;
     if (kind === 'celebrity' && action.type === 'questionFailed' && notice?.type === 'announce') {
-      return this.callCelebrityChat('postMessage', { channel, text: slackText(notice.text) })
-        .then(() => undefined)
-        .catch((err) => console.error('[celebrity] Could not announce game end', err));
+      const prompt = this.promptTs.get(channel);
+      const ts = 'roundId' in action && prompt?.ref === `celebrity:${action.roundId}`
+        ? prompt.ts : this.celebrityRoomTs.get(channel);
+      return this.enqueue(channel, () => this.announceCelebrityEnd(channel, slackText(notice.text), ts));
     }
     return this.deliver(channel, events, kind, triggerId, panel);
   }
@@ -573,14 +578,16 @@ export class GameHost {
 
   private async callCelebrityChat(
     method: keyof CelebrityQuestionChat,
-    args: Record<string, unknown>,
-    isCurrent: () => boolean = () => true,
+    args: { channel: string } & Record<string, unknown>,
+    { isCurrent = () => true, retry = true }: { isCurrent?: () => boolean; retry?: boolean } = {},
   ) {
+    // Slack 可能只對單一頻道限制貼文；更新訊息依工作區的方法限額處理。
+    const key = method === 'postMessage' ? `${method}:${args.channel}` : method;
     const attempt = async () => {
       if (!isCurrent()) return;
-      const remaining = () => (this.celebrityChatAvailableAt.get(method) ?? 0) - Date.now();
+      const remaining = () => (this.celebrityChatAvailableAt.get(key) ?? 0) - Date.now();
       const delay = remaining();
-      if (delay > MAX_QUESTION_RETRY_WAIT_MS) throw new webApi.WebAPIRateLimitedError(delay / 1_000);
+      if (delay > (retry ? MAX_QUESTION_RETRY_WAIT_MS : 0)) throw new webApi.WebAPIRateLimitedError(delay / 1_000);
       if (delay > 0) await wait(delay);
       if (!isCurrent()) return;
       if (remaining() > 0) throw new webApi.WebAPIRateLimitedError(remaining() / 1_000);
@@ -590,7 +597,7 @@ export class GameHost {
       } catch (err) {
         if (err instanceof webApi.WebAPIRateLimitedError) {
           const availableAt = Date.now() + Math.ceil(err.retryAfter * 1_000);
-          this.celebrityChatAvailableAt.set(method, Math.max(availableAt, this.celebrityChatAvailableAt.get(method) ?? 0));
+          this.celebrityChatAvailableAt.set(key, Math.max(availableAt, this.celebrityChatAvailableAt.get(key) ?? 0));
         }
         throw err;
       }
@@ -601,9 +608,18 @@ export class GameHost {
       const retryableEdit = method === 'update' && (err instanceof webApi.WebAPIRequestError
         || (err instanceof webApi.WebAPIHTTPError && err.statusCode >= 500));
       // 429 代表 Slack 尚未處理請求。網路逾時只能重試已取得 ts 的編輯。
-      if (!(err instanceof webApi.WebAPIRateLimitedError) && !retryableEdit) throw err;
+      if (!retry || (!(err instanceof webApi.WebAPIRateLimitedError) && !retryableEdit)) throw err;
       if (retryableEdit) await wait(250);
       return attempt();
+    }
+  }
+
+  private async announceCelebrityEnd(channel: string, text: string, ts: string | undefined): Promise<void> {
+    try {
+      await this.callCelebrityChat('postMessage', { channel, text }, { retry: false });
+    } catch (err) {
+      if (!ts) throw err;
+      await this.callCelebrityChat('update', { channel, ts, text, blocks: [] }, { retry: false });
     }
   }
 
@@ -625,7 +641,7 @@ export class GameHost {
     let rateLimited = false;
     try {
       const placeholder = celebrityText(state.lang, 'preparing');
-      const result = await this.callCelebrityChat('postMessage', { channel, text: placeholder }, isCurrent);
+      const result = await this.callCelebrityChat('postMessage', { channel, text: placeholder }, { isCurrent });
       if (!result?.ts || typeof result.ts !== 'string' || result.ok === false) {
         if (isCurrent()) throw new Error('Slack did not confirm the placeholder message');
         return;
@@ -633,11 +649,10 @@ export class GameHost {
       const postedTs: string = result.ts;
       ts = postedTs;
       if (!isCurrent()) return;
-
-      const update = await this.callCelebrityChat('update', { channel, ts: postedTs, text, blocks }, isCurrent);
+      this.promptTs.set(channel, { ref, ts: postedTs });
+      const update = await this.callCelebrityChat('update', { channel, ts: postedTs, text, blocks }, { isCurrent });
       if (!isCurrent()) return;
       if (update?.ok !== true) throw new Error('Slack did not confirm the question update');
-      this.promptTs.set(channel, { ref, ts: postedTs });
       published = true;
       const action: CelebrityAction = { type: 'questionPublished', roundId };
       await this.dispatchGame('celebrity', channel, action);
@@ -705,7 +720,11 @@ export class GameHost {
         if (photo?.opensRound !== undefined && e.ref) {
           return this.postCelebrityQuestion(channel, photo.opensRound, e.ref, text, blocks);
         }
-        const fallback = [text, ...(e.images ?? []).map((img) => `${img.title}. ${img.url}`)].join('\n');
+        const fallback = [
+          text,
+          ...(e.images ?? []).map((img) => `${img.title}. ${img.url}`),
+          ...(photo ? [`<${photo.url}|${photo.title}>`] : []),
+        ].join('\n');
         const withImages = async (send: (text: string, blocks: unknown[]) => Promise<any>) => {
           if (!images.length) return send(text, blocks);
           try {
@@ -818,6 +837,8 @@ export class GameHost {
           const res = await chat.postMessage({ channel, text, blocks });
           this.lobbyTs.set(channel, res.ts);
         }
+        const roomTs = this.lobbyTs.get(channel);
+        if (kind === 'celebrity' && roomTs) this.celebrityRoomTs.set(channel, roomTs);
         if (!e.open) {
           this.lobbyTs.delete(channel);
           this.boardTs.delete(channel); // 新的一局開始，牌桌要重新貼

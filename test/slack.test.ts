@@ -2854,6 +2854,98 @@ describe('Slack：看圖猜名人', () => {
     expect(host.state('sameword', 'C1')?.phase).toBe('lobby');
   });
 
+  it('一個頻道的貼題限速不影響另一個頻道出題', async () => {
+    const { client, calls } = fakeClient();
+    const postMessage = vi.fn(async (args) => {
+      if (args.channel === 'C1') throw new webApi.WebAPIRateLimitedError(60);
+      return client.chat.postMessage(args);
+    });
+    const setTimer = vi.fn();
+    const host = new GameHost(client, {
+      rng: () => 0.99999, setTimer, celebrityQuestionChat: { ...client.chat, postMessage },
+    });
+
+    await host.game('C1', 'U1', 'alice', 'celebrity new');
+    await host.game('C2', 'U2', 'bob', 'celebrity new');
+    await host.game('C1', 'U1', 'alice', 'celebrity start');
+    expect(host.state('celebrity', 'C1')?.phase).toBe('ended');
+    expect(postMessage).toHaveBeenCalledOnce();
+
+    await host.game('C2', 'U2', 'bob', 'celebrity start');
+    expect(host.state('celebrity', 'C2')).toMatchObject({ phase: 'question', round: 1 });
+    expect(calls.at(-1)?.args.blocks).toContainEqual({ type: 'image', image_url: firstPhoto, alt_text: '本題照片' });
+    expect(setTimer).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 25_000);
+    expect(calls).toContainEqual({
+      method: 'chat.update',
+      args: { channel: 'C1', ts: '1', text: expect.stringContaining('本局已結束'), blocks: [] },
+    });
+  });
+
+  it('出題限速的結束通知會等同頻道已排隊的回覆', async () => {
+    const { client, calls } = fakeClient();
+    let finishUpdate!: () => void;
+    const waitForUpdate = new Promise<void>((resolve) => { finishUpdate = resolve; });
+    const update = vi.fn(async () => {
+      await waitForUpdate;
+      throw new webApi.WebAPIRateLimitedError(60);
+    });
+    let finishReply!: () => void;
+    const waitForReply = new Promise<void>((resolve) => { finishReply = resolve; });
+    const sendReply = client.chat.postEphemeral;
+    const reply = vi.spyOn(client.chat, 'postEphemeral').mockImplementation(async (args) => {
+      await waitForReply;
+      return sendReply(args);
+    });
+    const host = new GameHost(client, { celebrityQuestionChat: { ...client.chat, update } });
+
+    await host.game('C1', 'U1', 'alice', 'celebrity new');
+    const start = host.game('C1', 'U1', 'alice', 'celebrity start');
+    let answer: Promise<void> | undefined;
+    try {
+      await vi.waitFor(() => expect(update).toHaveBeenCalledOnce());
+      answer = host.game('C1', 'U1', 'alice', 'celebrity answer Taylor Swift');
+      await vi.waitFor(() => expect(reply).toHaveBeenCalledOnce());
+      finishUpdate();
+      await vi.waitFor(() => expect(host.state('celebrity', 'C1')?.phase).toBe('ended'));
+      expect(calls.some((call) => call.args.text.includes('本局已結束'))).toBe(false);
+    } finally {
+      finishUpdate();
+      finishReply();
+      await Promise.all([answer, start]);
+    }
+    expect(calls.slice(-2)).toMatchObject([
+      { method: 'chat.postEphemeral', args: { text: expect.stringContaining('題目準備中') } },
+      { method: 'chat.postMessage', args: { text: expect.stringContaining('本局已結束') } },
+    ]);
+  });
+
+  it('出題耗盡備用題且結束通知被限速時，更新最後一則題目訊息', async () => {
+    const { client, calls } = fakeClient();
+    const updateQuestion = client.chat.update;
+    const host = new GameHost(client, {
+      celebrityQuestionChat: {
+        postMessage: async (args) => {
+          if (args.text.includes('本局已結束')) throw new webApi.WebAPIRateLimitedError(60);
+          return client.chat.postMessage(args);
+        },
+        update: async (args) => {
+          if (args.blocks.some((block: any) => block.type === 'image')) throw new Error('invalid_blocks');
+          return updateQuestion(args);
+        },
+      },
+    });
+
+    await host.game('C1', 'U1', 'alice', 'celebrity new');
+    await host.game('C1', 'U1', 'alice', 'celebrity start');
+    const closed = calls.filter((call) => call.args.text === '這題已停止收答案。');
+    expect(closed).toHaveLength(3);
+    expect(host.state('celebrity', 'C1')?.phase).toBe('ended');
+    expect(calls.at(-1)).toMatchObject({
+      method: 'chat.update',
+      args: { ts: closed[2].args.ts, text: expect.stringContaining('本局已結束'), blocks: [] },
+    });
+  });
+
   it.each(['post', 'cancel'] as const)('照片貼出前同頻道仍可回覆指令，處理 %s 結果', async (outcome) => {
     const { client, calls } = fakeClient();
     let finishPost!: () => void;
@@ -2929,6 +3021,29 @@ describe('Slack：看圖猜名人', () => {
     expect(next.private_metadata).toBe('C1|2');
     await host.modal(next.callback_id, next.private_metadata, 'U1', 'alice', ['Beyonce']);
     expect(state()).toMatchObject({ phase: 'reveal', players: [{ id: 'U1', score: 1 }] });
+  });
+
+  it('揭曉時 Slack 拒絕圖片區塊，仍在同一則訊息附上題圖連結和署名', async () => {
+    const { client, calls } = fakeClient();
+    const update = client.chat.update;
+    client.chat.update = async (args) => {
+      if (args.text.includes('答案是') && args.blocks.some((block: any) => block.type === 'image')) {
+        throw new Error('invalid_blocks');
+      }
+      return update(args);
+    };
+    const host = new GameHost(client, { rng: () => 0.99999, setTimer: () => undefined });
+    await host.game('C1', 'U1', 'alice', 'celebrity new');
+    await host.game('C1', 'U1', 'alice', 'celebrity start');
+    const question = calls.at(-1)!;
+    const first = CELEBRITY_QUESTIONS[0];
+    await host.game('C1', 'U1', 'alice', `celebrity answer ${first.name.en}`);
+    const reveal = calls.at(-1)!;
+    expect(reveal).toMatchObject({ method: 'chat.update', args: { ts: question.args.ts } });
+    expect(reveal.args.text).toContain(first.name.en);
+    expect(reveal.args.text).toContain(first.photo.source);
+    expect(reveal.args.text).toContain(`<${firstPhoto}|本題照片>`);
+    expect(reveal.args.blocks).toEqual([{ type: 'section', text: { type: 'mrkdwn', text: reveal.args.text } }]);
   });
 
   it('送出圖片和作答視窗，接受別名，揭曉時附來源並記錄多人戰績', async () => {
