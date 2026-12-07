@@ -4,7 +4,7 @@ import {
 } from '../celebrity.js';
 import { CELEBRITY_QUESTIONS } from '../celebrityQuestions.js';
 import { tx } from '../i18n/games/celebrity.js';
-import type { GameDef } from './types.js';
+import { WIKI, type GameDef } from './types.js';
 import { parseRoomCommand } from './undercover.js';
 
 const MAX_ROUNDS = CELEBRITY_QUESTIONS.length;
@@ -16,6 +16,7 @@ const HELP = [
   `• 按「作答」或用 \`/game celebrity answer <名字>\` 私下交答案。每題 ${CELEBRITY_ANSWER_SECONDS} 秒，只能答一次。`,
   '• `/game celebrity cancel` 由房主取消遊戲。',
   '支援中英文姓名與常見別名。每答對一題得 1 分，最高分獲勝。',
+  `📖 完整說明：<${WIKI}|wiki>`,
 ].join('\n');
 
 const HELP_EN = [
@@ -25,6 +26,7 @@ const HELP_EN = [
   `• Press Answer or use \`/game celebrity answer <name>\` to guess privately. Each player has one guess and ${CELEBRITY_ANSWER_SECONDS} seconds per round.`,
   '• `/game celebrity cancel` cancels the game (host).',
   'Chinese names, English names, and common aliases are accepted. Score 1 point per correct answer. Highest score wins.',
+  `📖 Full guide: <${WIKI}|wiki>`,
 ].join('\n');
 
 function parse(text: string, user: string, channel: string): CelebrityAction | null {

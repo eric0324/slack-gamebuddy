@@ -1,7 +1,7 @@
 // 進入點：讀取環境變數，用 Socket Mode 連上 Slack。
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { App, type BlockAction, type ButtonAction } from '@slack/bolt';
+import { App, webApi, type BlockAction, type ButtonAction } from '@slack/bolt';
 import { GameHost } from './slack.js';
 import { StatsStore } from './stats.js';
 import { MemeStore } from './memeStore.js';
@@ -17,7 +17,23 @@ if (!SLACK_BOT_TOKEN || !SLACK_APP_TOKEN) {
 const app = new App({ token: SLACK_BOT_TOKEN, appToken: SLACK_APP_TOKEN, socketMode: true });
 const statsFile = process.env.STATS_DB ?? 'data/stats.db';
 mkdirSync(dirname(statsFile), { recursive: true });
-const host = new GameHost(app.client, { stats: new StatsStore(statsFile), memes: new MemeStore(statsFile), crew: new CrewStore(statsFile), langs: new LangStore(statsFile, parseDefaultLang(process.env.DEFAULT_LANG)) }); // LangStore 放最後：要看得到其他資料表才能判斷哪些頻道玩過
+const host = new GameHost(app.client, {
+  stats: new StatsStore(statsFile),
+  memes: new MemeStore(statsFile),
+  crew: new CrewStore(statsFile),
+  langs: new LangStore(statsFile, parseDefaultLang(process.env.DEFAULT_LANG)), // 放最後，才能讀其他資料表的遊戲紀錄
+  uploadQuizPhoto: async (photo) => {
+    // 上傳 URL、傳送檔案和完成上傳共用八秒期限。
+    const signal = AbortSignal.timeout(8_000);
+    const uploadClient = new webApi.WebClient(SLACK_BOT_TOKEN, {
+      fetch: (url, init) => fetch(url, { ...init, signal }),
+      retryConfig: { retries: 0 },
+      rejectRateLimitedCalls: true,
+    });
+    const result = await uploadClient.filesUploadV2(photo);
+    return result.files[0]?.files?.[0]?.id;
+  },
+});
 
 app.command('/werewolf', async ({ command, ack }) => {
   await ack();

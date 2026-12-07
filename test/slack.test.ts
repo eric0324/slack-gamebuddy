@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GIFS } from '../src/gifs.js';
 import { MEME_IMAGES } from '../src/memeImages.js';
 import { MemeStore } from '../src/memeStore.js';
@@ -2726,11 +2726,6 @@ describe('Slack：看圖猜名人', () => {
     const { client, calls } = fakeClient({ badImage: failure === 'display' ? 'F1' : undefined });
     const downloads: string[] = [];
     const uploads: { file: Buffer; filename: string; title: string }[] = [];
-    client.filesUploadV2 = async (args) => {
-      uploads.push(args);
-      if (failure === 'upload') throw new Error('missing_scope');
-      return { files: [{ files: [{ id: `F${uploads.length}` }] }] };
-    };
     const host = new GameHost(client, {
       rng: () => 0.99999,
       stats,
@@ -2740,23 +2735,77 @@ describe('Slack：看圖猜名人', () => {
         if (failure === 'download') return new Response(null, { status: 404 });
         return new Response(new Uint8Array(photo));
       },
+      uploadQuizPhoto: async (args) => {
+        uploads.push(args);
+        if (failure === 'upload') throw new Error('missing_scope');
+        return `F${uploads.length}`;
+      },
     });
     return { host, calls, downloads, uploads };
   }
 
-  it.each(['download', 'upload', 'display'] as const)('照片在 %s 階段失敗時，只顯示錯誤提示和作答按鈕', async (failure) => {
+  it.each(['download', 'upload', 'display'] as const)('照片在 %s 階段失敗時，揭曉和取消沿用提示', async (failure) => {
     const first = CELEBRITY_QUESTIONS[0];
     const { url } = first.photo;
-    const { host, calls } = photoGame({ failure });
+    for (const finish of ['answer Taylor Swift', 'cancel']) {
+      const { host, calls, downloads, uploads } = photoGame({ failure });
+      await host.game('C1', 'U1', 'alice', 'celebrity new');
+      await host.game('C1', 'U1', 'alice', 'celebrity start 1');
+      const question = calls.at(-1)!;
+      expect(question.args.text).toContain('本題照片暫時無法顯示。');
+      const payload = JSON.stringify(question.args);
+      expect(payload).not.toContain(url);
+      expect(payload).not.toContain(first.photo.source);
+      expect(payload).not.toContain(first.name.en);
+      expect(buttonsOf(question)).toHaveLength(1);
+
+      await host.game('C1', 'U1', 'alice', `celebrity ${finish}`);
+      const reveal = calls.filter((c) => c.method === 'chat.update').at(-1)!;
+      expect(reveal.args.text).toContain(first.name.en);
+      expect(reveal.args.text).toContain('本題照片暫時無法顯示。');
+      expect(reveal.args.blocks.some((block: any) => block.type === 'image')).toBe(false);
+      expect(downloads).toEqual([url]);
+      expect(uploads).toHaveLength(failure === 'download' ? 0 : 1);
+    }
+  });
+
+  it('等候題目照片時，其他頻道仍可發訊息和開視窗', async () => {
+    const { client, calls } = fakeClient();
+    let completeUpload!: (id: string) => void;
+    const stalledUpload = new Promise<string>((resolve) => { completeUpload = resolve; });
+    const uploadQuizPhoto = vi.fn(() => stalledUpload);
+    const timers: number[] = [];
+    const host = new GameHost(client, {
+      rng: () => 0.99999,
+      fetchPhoto: async () => new Response(new Uint8Array(photo)),
+      uploadQuizPhoto,
+      setTimer: (_, ms) => void timers.push(ms),
+    });
+
     await host.game('C1', 'U1', 'alice', 'celebrity new');
-    await host.game('C1', 'U1', 'alice', 'celebrity start 1');
-    const question = calls.at(-1)!;
-    expect(question.args.text).toContain('本題照片暫時無法顯示。');
-    const payload = JSON.stringify(question.args);
-    expect(payload).not.toContain(url);
-    expect(payload).not.toContain(first.photo.source);
-    expect(payload).not.toContain(first.name.en);
-    expect(buttonsOf(question)).toHaveLength(1);
+    await host.game('C2', 'U2', 'bob', 'sameword new');
+    await host.button('ww:join:0', 'C2|join', 'U3', 'charlie');
+    await host.button('ww:join:0', 'C2|join', 'U4', 'dana');
+    await host.game('C2', 'U2', 'bob', 'sameword start');
+    const word = calls.filter((c) => c.args.channel === 'C2').flatMap(buttonsOf)
+      .find((button) => button.action_id.startsWith('ww:sameword:'))!;
+    const start = host.game('C1', 'U1', 'alice', 'celebrity start 1');
+    await vi.waitFor(() => expect(uploadQuizPhoto).toHaveBeenCalledOnce());
+    try {
+      const help = host.game('C2', 'U2', 'bob', 'sameword help');
+      await vi.waitFor(() => {
+        expect(calls.at(-1)).toMatchObject({ method: 'chat.postEphemeral', args: { channel: 'C2' } });
+      });
+      await help;
+      await host.button(word.action_id, word.value, 'U2', 'bob', 'TRIGGER');
+      expect(calls.at(-1)).toMatchObject({ method: 'views.open', args: { trigger_id: 'TRIGGER' } });
+      expect(timers).not.toContain(25_000);
+    } finally {
+      completeUpload('F1');
+      await start;
+    }
+    expect(calls.at(-1)!.args.blocks).toContainEqual({ type: 'image', slack_file: { id: 'F1' }, alt_text: '本題照片' });
+    expect(timers).toContain(25_000);
   });
 
   it('下一題拒絕上一題的視窗，並接受本題的視窗', async () => {

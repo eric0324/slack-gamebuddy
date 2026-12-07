@@ -1169,7 +1169,8 @@ exports[`重構安全網 > 每款遊戲的指令說明 1`] = `
 • \`/game celebrity start [回合數]\` 由房主開局。預設 10 題，可指定 1～200 題。
 • 按「作答」或用 \`/game celebrity answer <名字>\` 私下交答案。每題 25 秒，只能答一次。
 • \`/game celebrity cancel\` 由房主取消遊戲。
-支援中英文姓名與常見別名。每答對一題得 1 分，最高分獲勝。",
+支援中英文姓名與常見別名。每答對一題得 1 分，最高分獲勝。
+📖 完整說明：<https://github.com/eric0324/slack-gamebuddy/wiki|wiki>",
   "chameleon": "*變色龍指令*
 • \`/game chameleon new\` ：開房 (任何人)
 • \`/game chameleon start\` ：開始遊戲，需要 3～8 位真人 (房主)
