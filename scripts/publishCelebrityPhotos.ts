@@ -20,9 +20,9 @@ function readCloudinaryConfig() {
       throw new Error('CLOUDINARY_URL must be a valid cloudinary:// URL');
     }
   }
-  const cloud = CLOUDINARY_CLOUD_NAME ?? url?.hostname;
-  const key = CLOUDINARY_API_KEY ?? decodeURIComponent(url?.username ?? '');
-  const secret = CLOUDINARY_API_SECRET ?? decodeURIComponent(url?.password ?? '');
+  const cloud = CLOUDINARY_CLOUD_NAME || url?.hostname;
+  const key = CLOUDINARY_API_KEY || decodeURIComponent(url?.username ?? '');
+  const secret = CLOUDINARY_API_SECRET || decodeURIComponent(url?.password ?? '');
   if (!cloud || !/^[a-z0-9_-]+$/.test(cloud) || !key || !secret) {
     throw new Error('Set CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET');
   }

@@ -122,7 +122,7 @@ Finally, invite the bot to the channel you want to play in (`/invite @gamebuddy`
 
 ### Publish Guess the Celebrity photos
 
-Set `CLOUDINARY_URL` in your local `.env`, or set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` separately. The publishing command downloads the Commons images, strips metadata, and uploads them under anonymous IDs. Re-running it reuses the IDs for unchanged photos.
+Fill in `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `CLOUDINARY_CLOUD_NAME` in your local `.env` using `.env.example` as a template. The publishing command also accepts `CLOUDINARY_URL`. It downloads the Commons images, strips metadata, and uploads them under anonymous IDs. Re-running it with the same publishing credentials reuses IDs for unchanged photos.
 
 ```sh
 npm run publish:celebrity -- --sample   # publish one photo and print its URL for testing
