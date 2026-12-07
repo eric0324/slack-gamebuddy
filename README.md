@@ -122,14 +122,16 @@ Finally, invite the bot to the channel you want to play in (`/invite @gamebuddy`
 
 ### Publish Guess the Celebrity photos
 
-Fill in `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `CLOUDINARY_CLOUD_NAME` in your local `.env` using `.env.example` as a template. The publishing command also accepts `CLOUDINARY_URL`. It downloads the Commons images, strips metadata, and uploads them under anonymous IDs. Re-running it with the same publishing credentials reuses IDs for unchanged photos.
+The bot uses the Cloudinary image URLs in `src/celebrityQuestions.ts` for each question. A new deployment can use the published images as soon as the bot starts with its Slack credentials.
+
+To update the photos, fill in `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `CLOUDINARY_CLOUD_NAME` in your local `.env` using `.env.example` as a template. The publishing command also accepts `CLOUDINARY_URL`. It downloads the Commons images, strips metadata, and uploads them under anonymous IDs. Re-running it with the same publishing credentials reuses IDs for unchanged photos.
 
 ```sh
 npm run publish:celebrity -- --sample   # publish one photo and print its URL for testing
-npm run publish:celebrity               # publish all 200 photos and write the manifest
+npm run publish:celebrity               # publish all 200 photos and update their URLs in the question bank
 ```
 
-Place the generated private manifest at `data/celebrity-photos.json` on the bot host, or set `CELEBRITY_PHOTO_MANIFEST` to its path. The bot reads the manifest on startup and posts the public Cloudinary URLs in ordinary Slack image blocks. The publishing credentials are used by the publishing command.
+For new questions, add an empty `photo.imageUrl` field and run the publishing command to fill it in before deploying.
 
 ## Deploy to Google Cloud (free e2-micro)
 

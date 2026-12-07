@@ -6,6 +6,7 @@ export interface CelebrityQuestion {
   aliases: string[];
   photo: {
     url: string;
+    imageUrl: string;
     source: string;
     author: string;
     license: string;
@@ -21,6 +22,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["泰勒斯威夫特"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Taylor_Swift_at_the_2023_MTV_Video_Music_Awards_%283%29.png/500px-Taylor_Swift_at_the_2023_MTV_Video_Music_Awards_%283%29.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628218/gamebuddy-celebrity/4615bcd8c66f13db500644e7b20b3bb7.png",
       source: "https://commons.wikimedia.org/wiki/File:Taylor_Swift_at_the_2023_MTV_Video_Music_Awards_(3).png",
       author: "iHeartRadioCA",
       license: "CC BY 3.0",
@@ -33,6 +35,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Beyonce Knowles", "碧昂斯", "碧昂絲諾利斯"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Beyonc%C3%A9_-_Tottenham_Hotspur_Stadium_-_1st_June_2023_%2810_of_118%29_%2852946364598%29_%28best_crop%29.jpg/500px-Beyonc%C3%A9_-_Tottenham_Hotspur_Stadium_-_1st_June_2023_%2810_of_118%29_%2852946364598%29_%28best_crop%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628458/gamebuddy-celebrity/8587c64bf0c294c9a38e7f2430556435.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Beyonc%C3%A9_-_Tottenham_Hotspur_Stadium_-_1st_June_2023_(10_of_118)_(52946364598)_(best_crop).jpg",
       author: "Raph_PH",
       license: "CC BY 2.0",
@@ -45,6 +48,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["卡卡", "Lady Ga Ga", "Stefani Germanotta"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/9/98/Lady_Gaga_at_the_White_House_in_2023_%281%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628459/gamebuddy-celebrity/c04e4d5e9123ecb050d54af4a2ea0d89.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Lady_Gaga_at_the_White_House_in_2023_(1).jpg",
       author: "The White House",
       license: "Public domain",
@@ -57,6 +61,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["迈克尔杰克逊", "MJ"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Michael_Jackson_1983_%283x4_cropped%29_%28contrast%29.jpg/500px-Michael_Jackson_1983_%283x4_cropped%29_%28contrast%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628458/gamebuddy-celebrity/14b01abcdebbd11ed68eb8fe61c91bbc.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Michael_Jackson_1983_(3x4_cropped)_(contrast).jpg",
       author: "Matthew Rolston; Distributed by Epic Records",
       license: "Public domain",
@@ -69,6 +74,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["李奧納多迪卡皮歐", "莱昂纳多迪卡普里奥", "小李子", "萊昂納多迪卡普里奧"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Leonardo_DiCaprio_-_BFI_Southbank_3_%28crop%29.jpg/500px-Leonardo_DiCaprio_-_BFI_Southbank_3_%28crop%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628458/gamebuddy-celebrity/394ceca59057711e15a8c8f0bf2459e0.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Leonardo_DiCaprio_-_BFI_Southbank_3_(crop).jpg",
       author: "Raph_PH",
       license: "CC BY 4.0",
@@ -81,6 +87,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["席琳迪翁"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/C%C3%A9line_Dion_2012.jpg/500px-C%C3%A9line_Dion_2012.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628458/gamebuddy-celebrity/d3d0a2e25e14b8c24ba85371b7512acb.jpg",
       source: "https://commons.wikimedia.org/wiki/File:C%C3%A9line_Dion_2012.jpg",
       author: "Georges Biard",
       license: "CC BY-SA 3.0",
@@ -93,6 +100,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Robyn Rihanna Fenty", "蕾哈安娜"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/1/16/Rihanna_visits_U.S._Embassy_in_Barbados_2024_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628460/gamebuddy-celebrity/627e41ed77d939dabbb788f8201894a9.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Rihanna_visits_U.S._Embassy_in_Barbados_2024_(cropped).jpg",
       author: "U.S. Embassy Bridgetown",
       license: "Public domain",
@@ -105,6 +113,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Shakira Mebarak", "莎奇拉"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/2023-11-16_Gala_de_los_Latin_Grammy%2C_03_%28cropped%2901.jpg/500px-2023-11-16_Gala_de_los_Latin_Grammy%2C_03_%28cropped%2901.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628460/gamebuddy-celebrity/68341e3768c7333419c01167b6f482e0.jpg",
       source: "https://commons.wikimedia.org/wiki/File:2023-11-16_Gala_de_los_Latin_Grammy,_03_(cropped)01.jpg",
       author: "Junta de Andalucía",
       license: "CC BY-SA 2.0",
@@ -117,6 +126,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["壞痞兔", "坏痞兔", "惡兔寶寶", "Benito Antonio Martínez Ocasio"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Bad_Bunny_2019_by_Glenn_Francis_%28cropped%29.jpg/500px-Bad_Bunny_2019_by_Glenn_Francis_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628461/gamebuddy-celebrity/8a44d0e6a88a5d6b9e7c2859a9e41864.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Bad_Bunny_2019_by_Glenn_Francis_(cropped).jpg",
       author: "Glenn Francis (Toglenn)",
       license: "CC BY-SA 4.0",
@@ -129,6 +139,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["莎瑪海雅克", "薩爾瑪海耶克", "莎瑪希恩"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/MKr383631_Salma_Hayek_%28Women_In_Motion%2C_Cannes_2025%29_crop.jpg/500px-MKr383631_Salma_Hayek_%28Women_In_Motion%2C_Cannes_2025%29_crop.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628460/gamebuddy-celebrity/771023054a55f8cbbba969be310a7dc6.jpg",
       source: "https://commons.wikimedia.org/wiki/File:MKr383631_Salma_Hayek_(Women_In_Motion,_Cannes_2025)_crop.jpg",
       author: "Martin Kraft",
       license: "CC BY-SA 4.0",
@@ -141,6 +152,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["阿妮塔", "Larissa de Macedo Machado"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/27th_Latin_GRAMMY_Awards_-_Red_Carpet_0163-_Anitta_%28cropped%29.jpg/500px-27th_Latin_GRAMMY_Awards_-_Red_Carpet_0163-_Anitta_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628460/gamebuddy-celebrity/82e2da6c3631d8814ec0befc189d63ce.jpg",
       source: "https://commons.wikimedia.org/wiki/File:27th_Latin_GRAMMY_Awards_-_Red_Carpet_0163-_Anitta_(cropped).jpg",
       author: "Jorge Jaramillo",
       license: "CC BY-SA 4.0",
@@ -153,6 +165,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["佩內洛普克魯茲", "潘妮洛普克魯斯", "佩内洛普克鲁兹"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Goyas_2024_-_Pen%C3%A9lope_Cruz-2_%28cropped%29.jpg/500px-Goyas_2024_-_Pen%C3%A9lope_Cruz-2_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628460/gamebuddy-celebrity/4da7b99cc276aee51e81f1bbbe85d774.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Goyas_2024_-_Pen%C3%A9lope_Cruz-2_(cropped).jpg",
       author: "Pedro J Pacheco",
       license: "CC BY-SA 4.0",
@@ -165,6 +178,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Adele Adkins", "阿黛爾"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Adele_2016.jpg/500px-Adele_2016.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628462/gamebuddy-celebrity/4f7db60f1f088a35d379d0b334fcb2a7.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Adele_2016.jpg",
       author: "Marc E.",
       license: "CC BY 2.0",
@@ -177,6 +191,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["艾瑪沃森"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/7/7f/Emma_Watson_2013.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628462/gamebuddy-celebrity/48dfe32cf133387e005d336e4fc73d30.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Emma_Watson_2013.jpg",
       author: "Georges Biard",
       license: "CC BY-SA 3.0",
@@ -189,6 +204,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["瑪莉詠柯蒂亞", "瑪麗昂歌迪亞", "瑪莉安歌迪雅"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Marion_Cotillard-1061_%28cropped%29.jpg/500px-Marion_Cotillard-1061_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628462/gamebuddy-celebrity/19917ceb025d6b89e170cd3a64e47a1a.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Marion_Cotillard-1061_(cropped).jpg",
       author: "Harald Krichel / WikiPortraits",
       license: "CC BY-SA 4.0",
@@ -201,6 +217,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["奧馬爾沙里夫", "Omar El Sherif"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Omar_Sharif_1963.JPG/500px-Omar_Sharif_1963.JPG",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628462/gamebuddy-celebrity/0c15b9f350d0a08f48903142efc62fb4.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Omar_Sharif_1963.JPG",
       author: "Photographer-Gene Weber, Seattle",
       license: "Public domain",
@@ -213,6 +230,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["露琵塔尼永奧", "露皮塔尼永奧"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/LupitaNyongo-byPhilipRomano3.jpg/500px-LupitaNyongo-byPhilipRomano3.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628462/gamebuddy-celebrity/dc9a053f28223b8553dbd056fc4f7568.jpg",
       source: "https://commons.wikimedia.org/wiki/File:LupitaNyongo-byPhilipRomano3.jpg",
       author: "PhilipRomano",
       license: "CC BY-SA 4.0",
@@ -225,6 +243,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Damini Ogulu", "伯納小子", "伯纳男孩"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Untold_2024_-Burna_Boy_%2853926047977%29_%28cropped%29.jpg/500px-Untold_2024_-Burna_Boy_%2853926047977%29_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628462/gamebuddy-celebrity/9f81ecc22efa0ca29512e3843c5a1a6a.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Untold_2024_-Burna_Boy_(53926047977)_(cropped).jpg",
       author: "Nuță Lucian from Cluj-Napoca, Romania",
       license: "CC BY-SA 2.0",
@@ -237,6 +256,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["菲魯茲", "فيروز", "菲鲁兹"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Fairuz_1971.jpg/500px-Fairuz_1971.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628463/gamebuddy-celebrity/2e14e5a75132d2e4b0f29744e6027281.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Fairuz_1971.jpg",
       author: "photographer unknown, published by AP",
       license: "Public domain",
@@ -249,6 +269,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["沙魯克罕", "Shahrukh Khan", "SRK", "शाहरुख़ ख़ान"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/6/6e/Shah_Rukh_Khan_graces_the_launch_of_the_new_Santro.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628464/gamebuddy-celebrity/b82af87be6a5980f40ef83504b0491d7.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Shah_Rukh_Khan_graces_the_launch_of_the_new_Santro.jpg",
       author: "Bollywood Hungama",
       license: "CC BY 3.0",
@@ -261,6 +282,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["阿米爾汗", "阿米爾哈恩", "आमिर ख़ान", "艾米卡漢"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Aamir_Khan_%28Berlin_Film_Festival_2011%29.jpg/500px-Aamir_Khan_%28Berlin_Film_Festival_2011%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628464/gamebuddy-celebrity/2ab6b1419d9bec15492be0fe740862d3.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Aamir_Khan_(Berlin_Film_Festival_2011).jpg",
       author: "Siebbi",
       license: "CC BY 3.0",
@@ -273,6 +295,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["杨紫琼"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Michelle_Yeoh-2268.jpg/500px-Michelle_Yeoh-2268.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628464/gamebuddy-celebrity/8f0075727b25634eef55daf4654eb648.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Michelle_Yeoh-2268.jpg",
       author: "Harald Krichel",
       license: "CC BY-SA 4.0",
@@ -285,6 +308,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Lalisa Manobal", "Lalisa Manoban", "Pranpriya Manobal", "ลลิษา มโนบาล"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/20240314_Lisa_Manoban_07.png/500px-20240314_Lisa_Manoban_07.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628464/gamebuddy-celebrity/f39a2459b3d87ce8241be6066d1b4177.png",
       source: "https://commons.wikimedia.org/wiki/File:20240314_Lisa_Manoban_07.png",
       author: "K-POPIT 케이팝잇",
       license: "CC BY 3.0",
@@ -297,6 +321,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Maria Lea Salonga", "莉婭莎隆嘉"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/LeaSalonga-byPhilipRomano_%28cropped%29.jpg/500px-LeaSalonga-byPhilipRomano_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628464/gamebuddy-celebrity/95d2ecacf7c0437c8f6b308713d655dc.jpg",
       source: "https://commons.wikimedia.org/wiki/File:LeaSalonga-byPhilipRomano_(cropped).jpg",
       author: "PhilipRomanoPhoto",
       license: "CC BY 4.0",
@@ -309,6 +334,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["林俊杰", "Wayne Lim"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/JJ_Lin_at_Shaping_Hearts_Award_2025_ceremony.jpg/500px-JJ_Lin_at_Shaping_Hearts_Award_2025_ceremony.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628465/gamebuddy-celebrity/df44b16c3db799eb6563eb472bd8dbdc.jpg",
       source: "https://commons.wikimedia.org/wiki/File:JJ_Lin_at_Shaping_Hearts_Award_2025_ceremony.jpg",
       author: "Robert Sim",
       license: "CC BY-SA 4.0",
@@ -321,6 +347,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["李小龙", "李振藩"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/f/f1/Bruce_Lee_1973_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628465/gamebuddy-celebrity/335fa21f4fa33cccfd08d8f126e62bb0.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Bruce_Lee_1973_(cropped).jpg",
       author: "National General Pictures",
       license: "Public domain",
@@ -333,6 +360,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["刘德华", "Andy Lau Tak-wah", "華仔"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/b/bb/Andy_Lau_%E5%88%98%E5%BE%B7%E5%8D%8E%2C_Beijing_International_Film_Festival_%E5%8C%97%E4%BA%AC%E7%94%B5%E5%BD%B1%E8%8A%82%2C_2013_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628466/gamebuddy-celebrity/af1d14c8b7d63a1e4b0ee32e8dd9ff48.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Andy_Lau_%E5%88%98%E5%BE%B7%E5%8D%8E,_Beijing_International_Film_Festival_%E5%8C%97%E4%BA%AC%E7%94%B5%E5%BD%B1%E8%8A%82,_2013_(cropped).jpg",
       author: "mR.Hom",
       license: "CC BY 2.5",
@@ -345,6 +373,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Lee Ji-eun", "李知恩", "이지은", "아이유"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/250718_Lee_Ji-eun_%28%EC%9D%B4%EC%A7%80%EC%9D%80%29.png/500px-250718_Lee_Ji-eun_%28%EC%9D%B4%EC%A7%80%EC%9D%80%29.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628465/gamebuddy-celebrity/cd87cff41515e3978381cc9ee9e3ffdd.png",
       source: "https://commons.wikimedia.org/wiki/File:250718_Lee_Ji-eun_(%EC%9D%B4%EC%A7%80%EC%9D%80).png",
       author: "티비텐 TV10",
       license: "CC BY 3.0",
@@ -357,6 +386,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Jeon Jung-kook", "田柾国", "정국", "전정국"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Jung_Kook_of_BTS%2C_February_12%2C_2026_%281%29.png/500px-Jung_Kook_of_BTS%2C_February_12%2C_2026_%281%29.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628465/gamebuddy-celebrity/493403ba605af07520305607fc4741a6.png",
       source: "https://commons.wikimedia.org/wiki/File:Jung_Kook_of_BTS,_February_12,_2026_(1).png",
       author: "K-POPIT 케이팝잇",
       license: "CC BY 4.0",
@@ -369,6 +399,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Utada Hikaru", "Hikki"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Hikaru_Utada_at_Spotify_Tokyo.png/500px-Hikaru_Utada_at_Spotify_Tokyo.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628465/gamebuddy-celebrity/ffb40e79823c94ed8a0fd1b6ed7e1f8f.png",
       source: "https://commons.wikimedia.org/wiki/File:Hikaru_Utada_at_Spotify_Tokyo.png",
       author: "Goldnrush Podcast",
       license: "CC BY 4.0",
@@ -381,6 +412,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["真田広之", "Sanada Hiroyuki", "眞田広之"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Hiro_Sanada.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628467/gamebuddy-celebrity/5e3e9032fff30f41ff99d495d2aee0a5.png",
       source: "https://commons.wikimedia.org/wiki/File:Hiro_Sanada.png",
       author: "The MacGuffin",
       license: "CC BY 3.0",
@@ -393,6 +425,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Kaneshiro Takeshi"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/b/b8/Takeshi_Kaneshiro_at_BIFF_Square%2C_2011_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628467/gamebuddy-celebrity/78ace09aebbe2856da665a80a33d7c57.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Takeshi_Kaneshiro_at_BIFF_Square,_2011_(cropped).jpg",
       author: "Jens-Olaf Walter",
       license: "CC BY-SA 2.0",
@@ -405,6 +438,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["曉治積曼", "休杰克曼"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Hugh_Jackman_Is_This_Thing_On-68_%28cropped%29.jpg/500px-Hugh_Jackman_Is_This_Thing_On-68_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628467/gamebuddy-celebrity/d87a21271226f8bd0c9fda0b090f1b4e.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Hugh_Jackman_Is_This_Thing_On-68_(cropped).jpg",
       author: "Bryan Berlin",
       license: "CC BY-SA 4.0",
@@ -417,6 +451,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Ella Yelich-O'Connor", "洛德"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Lorde_Glasto2025-9_%28cropped%29.jpg/500px-Lorde_Glasto2025-9_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628467/gamebuddy-celebrity/b63b6efdf30241c663f1eae60f9542eb.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Lorde_Glasto2025-9_(cropped).jpg",
       author: "Raph_PH",
       license: "CC BY 4.0",
@@ -429,6 +464,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["布魯諾馬斯", "布鲁诺马尔斯"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/BrunoMars24KMagicWorldTourLive_%28cropped%29.jpg/500px-BrunoMars24KMagicWorldTourLive_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628467/gamebuddy-celebrity/11a66735578313e21f1eaaa6c36ab120.jpg",
       source: "https://commons.wikimedia.org/wiki/File:BrunoMars24KMagicWorldTourLive_(cropped).jpg",
       author: "slgckgc",
       license: "CC BY 4.0",
@@ -441,6 +477,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["The Rock", "道恩強森", "德韋恩約翰遜"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Dwayne_Johnson-1809_%28cropped%29.jpg/500px-Dwayne_Johnson-1809_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628467/gamebuddy-celebrity/77dc530c1110473aab07e12508c8a079.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Dwayne_Johnson-1809_(cropped).jpg",
       author: "Harald Krichel / WikiPortraits",
       license: "CC BY-SA 4.0",
@@ -453,6 +490,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["千黛亞", "Zendaya Coleman", "赞达亚", "辛蒂亞"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Zendaya-byPhilipRomano.jpg/500px-Zendaya-byPhilipRomano.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628468/gamebuddy-celebrity/51cbb2616ffcc9b700ca62b6cc240c2e.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Zendaya-byPhilipRomano.jpg",
       author: "PhilipRomano",
       license: "CC BY-SA 4.0",
@@ -465,6 +503,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["卡蘿爾G", "卡羅爾G", "Carolina Giraldo Navarro"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/2023-11-16_Gala_de_los_Latin_Grammy%2C_15_%28cropped_2%29.jpg/500px-2023-11-16_Gala_de_los_Latin_Grammy%2C_15_%28cropped_2%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628468/gamebuddy-celebrity/1c8f70e99108a22cd414c28c7b516525.jpg",
       source: "https://commons.wikimedia.org/wiki/File:2023-11-16_Gala_de_los_Latin_Grammy,_15_(cropped_2).jpg",
       author: "Junta de Andalucía",
       license: "CC BY-SA 2.0",
@@ -477,6 +516,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["艾德希蘭", "艾德西蘭", "艾德席爾蘭"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Ed_Sheeran-6886_%28cropped%29.jpg/500px-Ed_Sheeran-6886_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628468/gamebuddy-celebrity/55a7032a64ace4f131bfa4c061bf4176.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Ed_Sheeran-6886_(cropped).jpg",
       author: "Harald Krichel",
       license: "CC BY-SA 3.0",
@@ -489,6 +529,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["杜阿利帕"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Dua_Lipa-69798_%28cropped%29.jpg/500px-Dua_Lipa-69798_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628468/gamebuddy-celebrity/9f5f794b81d71d56b6ee5c0ac531df28.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Dua_Lipa-69798_(cropped).jpg",
       author: "Harald Krichel",
       license: "CC BY-SA 4.0",
@@ -501,6 +542,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["邁茲米克森", "麥斯米科爾森", "麥斯密克生", "邁斯米克爾森", "麦德斯米科尔森"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Mads_Mikkelsen_at_82nd_Venice_International_Film_Festival_%28cropped%29.jpg/500px-Mads_Mikkelsen_at_82nd_Venice_International_Film_Festival_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628469/gamebuddy-celebrity/9fed9479617c49ac83e6a8b948cece96.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Mads_Mikkelsen_at_82nd_Venice_International_Film_Festival_(cropped).jpg",
       author: "LucaFazPhoto",
       license: "CC BY-SA 4.0",
@@ -513,6 +555,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["斯特羅邁", "Paul Van Haver", "司徒迈"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/9/9c/Stromae_2011_cropped.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628468/gamebuddy-celebrity/555b38ae369e58604e0bd6b373653112.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Stromae_2011_cropped.jpg",
       author: "Georges Biard (retouched by Steffen Schmitz / Carschten)",
       license: "CC BY-SA 3.0",
@@ -525,6 +568,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["塔爾康", "Tarkan Tevetoğlu", "塔尔康"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Tarkan_%289%29.jpg/500px-Tarkan_%289%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628470/gamebuddy-celebrity/3b6c7be7218994ddb7327b5db9722d8b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Tarkan_(9).jpg",
       author: "Hakki.T (Hakki Topcu)",
       license: "CC BY 2.0",
@@ -537,6 +581,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Priyanka Chopra Jonas", "朴雅卡喬普拉", "佩麗冉卡曹帕拉", "प्रियंका चोपड़ा"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/4/45/Priyanka_Chopra_at_Bulgary_launch%2C_2024_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628470/gamebuddy-celebrity/ff2982ed0dfdca8f02ec518dac73383b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Priyanka_Chopra_at_Bulgary_launch,_2024_(cropped).jpg",
       author: "Bollywood Hungama",
       license: "CC BY 3.0",
@@ -549,6 +594,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Yunalis Zarai"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Yuna_on_MeleTOP.jpg/500px-Yuna_on_MeleTOP.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628470/gamebuddy-celebrity/ec5d0efe02bfc3e04bfe98eed66d44ed.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Yuna_on_MeleTOP.jpg",
       author: "MeleTOP",
       license: "CC BY 3.0",
@@ -561,6 +607,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["朴載相", "朴载相", "朴載祥", "박재상", "싸이", "Psy"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Psy_2012.jpg/500px-Psy_2012.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628469/gamebuddy-celebrity/abc3bc0da60b9d3ef474c02a7d5ca376.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Psy_2012.jpg",
       author: "Eva Rinaldi",
       license: "CC BY-SA 2.0",
@@ -573,6 +620,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["瑪歌羅比", "瑪格特羅比"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Margot_Robbie_%2828316659170%29_%28cropped%29.jpg/500px-Margot_Robbie_%2828316659170%29_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628469/gamebuddy-celebrity/c6d048e370548b482550ead1d5685fd2.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Margot_Robbie_(28316659170)_(cropped).jpg",
       author: "Gage Skidmore",
       license: "CC BY-SA 2.0",
@@ -585,6 +633,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Taika Cohen", "塔伊加維迪蒂", "泰卡維迪提"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Taika_Waititi_photo_by_pouria_afkhami_%28cropped%29.jpg/500px-Taika_Waititi_photo_by_pouria_afkhami_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628470/gamebuddy-celebrity/e323e6f1c2029aa985f0bbe670a99785.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Taika_Waititi_photo_by_pouria_afkhami_(cropped).jpg",
       author: "Pouria Afkhami (Pixoos)",
       license: "CC BY-SA 4.0",
@@ -597,6 +646,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["查理茲塞隆", "查理兹塞隆", "查莉絲花朗"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/CharlizeTheron-byPhilipRomano2.jpg/500px-CharlizeTheron-byPhilipRomano2.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628471/gamebuddy-celebrity/ed37b2e3c81af4b2903d6d29a84ee185.jpg",
       source: "https://commons.wikimedia.org/wiki/File:CharlizeTheron-byPhilipRomano2.jpg",
       author: "PhilipRomano",
       license: "CC BY-SA 4.0",
@@ -609,6 +659,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["里卡多达林", "里卡杜達林"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Alejandra_Dar%C3%ADn_y_Ricardo_Dar%C3%ADn_%28cropped%29.jpg/500px-Alejandra_Dar%C3%ADn_y_Ricardo_Dar%C3%ADn_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628471/gamebuddy-celebrity/03359d2b118e971d37f0ffa81c4f6212.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Alejandra_Dar%C3%ADn_y_Ricardo_Dar%C3%ADn_(cropped).jpg",
       author: "Mauro Rico / Ministerio de Cultura de la Nación",
       license: "CC BY-SA 2.0",
@@ -621,6 +672,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["梅西", "Leo Messi", "利昂内尔梅西"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg/500px-Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628471/gamebuddy-celebrity/d6103f08f7c9070da610fa9d120af71b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg",
       author: "Bryan Berlin / WikiPortraits",
       license: "CC BY-SA 4.0",
@@ -633,6 +685,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["C羅", "C罗", "CR7", "克里斯蒂亞諾羅納爾多", "克里斯蒂亚诺罗纳尔多"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_%28cropped%29.jpg/500px-Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628471/gamebuddy-celebrity/6c200529a65ef6a80286a3a8ae224328.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg",
       author: "Bryan Berlin / WikiPortraits",
       license: "CC BY-SA 4.0",
@@ -645,6 +698,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["勒布朗詹姆斯", "詹姆斯", "詹皇"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/LeBron_James_%2851959977144%29_%28cropped2%29.jpg/500px-LeBron_James_%2851959977144%29_%28cropped2%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628471/gamebuddy-celebrity/9393f50a4f6e976b58510682f4b3b548.jpg",
       source: "https://commons.wikimedia.org/wiki/File:LeBron_James_(51959977144)_(cropped2).jpg",
       author: "Erik Drost",
       license: "CC BY 2.0",
@@ -657,6 +711,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["邁克爾喬丹", "迈克尔乔丹", "喬丹", "乔丹"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/a/ae/Michael_Jordan_in_2014.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628471/gamebuddy-celebrity/5caff306913b9188b02043f2c91e88ca.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Michael_Jordan_in_2014.jpg",
       author: "DOD photo by D. Myles Cullen",
       license: "Public domain",
@@ -669,6 +724,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["柯比", "科比布萊恩特", "科比布莱恩特", "科比"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Kobe_Bryant_2015.jpg/500px-Kobe_Bryant_2015.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628472/gamebuddy-celebrity/b2af59cccb96a54755169573d19eb369.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Kobe_Bryant_2015.jpg",
       author: "Keith Allison from Hanover, MD, USA",
       license: "CC BY-SA 2.0",
@@ -681,6 +737,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Ohtani Shohei", "Shohei Otani", "大谷"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/b/bd/2026_Shohei_Ohtani_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628472/gamebuddy-celebrity/804c5808a15f67b44273b5d064695ec1.jpg",
       source: "https://commons.wikimedia.org/wiki/File:2026_Shohei_Ohtani_(cropped).jpg",
       author: "The White House",
       license: "Public domain",
@@ -693,6 +750,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["费德勒", "費德勒", "罗杰费德勒"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Roger_Federer_Australian_Open_2020.jpg/500px-Roger_Federer_Australian_Open_2020.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628473/gamebuddy-celebrity/99c270958e1054888013b60a786048d8.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Roger_Federer_Australian_Open_2020.jpg",
       author: "Rob Keating from Canberra, Australia, Australia",
       license: "CC BY 2.0",
@@ -705,6 +763,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["小威廉絲", "小威廉姆斯", "塞雷娜威廉姆斯"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Serena_Williams_at_2013_US_Open.jpg/500px-Serena_Williams_at_2013_US_Open.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628472/gamebuddy-celebrity/6269556795105f0f8332109cb3b97724.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Serena_Williams_at_2013_US_Open.jpg",
       author: "Edwin Martinez",
       license: "CC BY 2.0",
@@ -717,6 +776,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Osaka Naomi", "大阪直美"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Naomi_Osaka_2017_Wimbledon.jpg/500px-Naomi_Osaka_2017_Wimbledon.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628472/gamebuddy-celebrity/708f26da2ba13e0a3ac2aca3f39fb93f.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Naomi_Osaka_2017_Wimbledon.jpg",
       author: "si.robi",
       license: "CC BY-SA 2.0",
@@ -729,6 +789,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["西蒙娜拜爾斯", "西蒙拜尔斯"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Simone_Biles_National_Team_2024.jpg/500px-Simone_Biles_National_Team_2024.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628472/gamebuddy-celebrity/bd0794aaad06921a49b9decdad2d2c63.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Simone_Biles_National_Team_2024.jpg",
       author: "Ocoudis",
       license: "CC BY-SA 4.0",
@@ -741,6 +802,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["尤塞恩博尔特", "波特", "博爾特", "博尔特"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Usain_Bolt_Memorial_Van_Damme_2012_%28cropped%29.jpg/500px-Usain_Bolt_Memorial_Van_Damme_2012_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628474/gamebuddy-celebrity/b52f6274bb16b074c31de1b5db847179.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Usain_Bolt_Memorial_Van_Damme_2012_(cropped).jpg",
       author: "Arian Zwegers",
       license: "CC BY 2.0",
@@ -753,6 +815,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["孙兴慜", "손흥민", "Heung-min Son"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Son_Heung-min_NYCFC_v_LAFC_17_October_2026-057.jpg/500px-Son_Heung-min_NYCFC_v_LAFC_17_October_2026-057.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628474/gamebuddy-celebrity/3a5325fe4cc0d3c41c1b20e5511ff63e.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Son_Heung-min_NYCFC_v_LAFC_17_October_2026-057.jpg",
       author: "Bryan Berlin",
       license: "CC BY-SA 4.0",
@@ -765,6 +828,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["路易斯漢密爾頓", "刘易斯汉密尔顿", "漢米爾頓", "汉密尔顿"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg/500px-Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628474/gamebuddy-celebrity/6959065b331991d34ed02d6cf861a303.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_(52498120773)_(cropped).jpg",
       author: "Foto: Beto Issa/F1 GP São Paulo",
       license: "CC BY 2.0",
@@ -777,6 +841,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Hanyu Yuzuru", "羽生结弦"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/6/6c/Hanyu_-_2018_Olympics_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628474/gamebuddy-celebrity/d21247553fb62aef0487188501263412.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Hanyu_-_2018_Olympics_(cropped).jpg",
       author: "David W. Carmichael",
       license: "CC BY-SA 3.0",
@@ -789,6 +854,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Chua Kian Nga"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Tanya_Chua%27s_portrait.png/500px-Tanya_Chua%27s_portrait.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628474/gamebuddy-celebrity/048502265517a25ebafd82a011bc3802.png",
       source: "https://commons.wikimedia.org/wiki/File:Tanya_Chua%27s_portrait.png",
       author: "CatchPlayMovies",
       license: "CC BY 3.0",
@@ -801,6 +867,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["路易斯米格尔"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Luis_miguel_328_%28cropped%29_%282%29.jpg/500px-Luis_miguel_328_%28cropped%29_%282%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628474/gamebuddy-celebrity/9d895bf4e03eac621d9336690ee76112.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Luis_miguel_328_(cropped)_(2).jpg",
       author: "camposart",
       license: "CC BY 2.0",
@@ -813,6 +880,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["汤姆克鲁斯", "阿湯哥"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Tom_Cruise-2428.jpg/500px-Tom_Cruise-2428.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628475/gamebuddy-celebrity/55b09e7552e0e28771975c654dadff68.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Tom_Cruise-2428.jpg",
       author: "Harald Krichel / WikiPortraits",
       license: "CC BY-SA 4.0",
@@ -825,6 +893,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["基努里维斯", "奇洛李維斯", "Keanu Charles Reeves"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Keanu_Reeves_at_TIFF_2025_02_%28Cropped%29.jpg/500px-Keanu_Reeves_at_TIFF_2025_02_%28Cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628475/gamebuddy-celebrity/75044ff7095228bd052943d6df562c45.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02_(Cropped).jpg",
       author: "Gabriel Hutchinson / WikiPortraits",
       license: "CC BY-SA 4.0",
@@ -837,6 +906,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["斯嘉丽约翰逊", "史嘉莉祖安遜", "施嘉莉祖安遜"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Scarlett_Johansson-8588.jpg/500px-Scarlett_Johansson-8588.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628475/gamebuddy-celebrity/a991b9e8e61e4f30ba8bd182fe725edf.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Scarlett_Johansson-8588.jpg",
       author: "Harald Krichel / WikiPortraits",
       license: "CC BY-SA 4.0",
@@ -849,6 +919,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["丹尼尔拉德克利夫", "丹尼爾域卡夫"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Daniel_Radcliffe_in_July_2015.jpg/500px-Daniel_Radcliffe_in_July_2015.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628476/gamebuddy-celebrity/041c017dd84e5dbaa58632fe2d25cd80.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Daniel_Radcliffe_in_July_2015.jpg",
       author: "Gage Skidmore from Peoria, AZ, United States of America",
       license: "CC BY-SA 2.0",
@@ -861,6 +932,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["孙艺珍", "孫藝珍", "손예진"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Son_Ye-jin_at_the_2025_Blue_Dragon_Film_Awards_3.png/500px-Son_Ye-jin_at_the_2025_Blue_Dragon_Film_Awards_3.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628475/gamebuddy-celebrity/13d45e567e1db15e6c4b0e3e1033d01d.png",
       source: "https://commons.wikimedia.org/wiki/File:Son_Ye-jin_at_the_2025_Blue_Dragon_Film_Awards_3.png",
       author: "티비텐 TV10",
       license: "CC BY 4.0",
@@ -873,6 +945,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["孔刘", "공유", "Gong Ji-cheol"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Gong_yoo.png/500px-Gong_yoo.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628476/gamebuddy-celebrity/be4313c59ffe88536fa37b5e623f1ce3.png",
       source: "https://commons.wikimedia.org/wiki/File:Gong_yoo.png",
       author: "Marie Claire Korea",
       license: "CC BY 3.0",
@@ -885,6 +958,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["邓紫棋", "Gloria Tang", "鄧詩穎"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/2018.09.22_%E5%A4%A7%E8%BF%9E%E5%95%86%E6%BC%94_%E9%82%93%E7%B4%AB%E6%A3%8B_%281%29.jpg/500px-2018.09.22_%E5%A4%A7%E8%BF%9E%E5%95%86%E6%BC%94_%E9%82%93%E7%B4%AB%E6%A3%8B_%281%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628477/gamebuddy-celebrity/19b399e9dbf079bb8849bfb5f9eefb7a.jpg",
       source: "https://commons.wikimedia.org/wiki/File:2018.09.22_%E5%A4%A7%E8%BF%9E%E5%95%86%E6%BC%94_%E9%82%93%E7%B4%AB%E6%A3%8B_(1).jpg",
       author: "GEM_Ady",
       license: "CC BY 2.5",
@@ -897,6 +971,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["张学友", "Jacky Cheung Hok-yau"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/%E5%BC%B5%E5%AD%B8%E5%8F%8B_Jacky_Cheung_2024.jpg/500px-%E5%BC%B5%E5%AD%B8%E5%8F%8B_Jacky_Cheung_2024.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628477/gamebuddy-celebrity/dd865cfa0c803719f93e80ea45ce7e30.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E5%BC%B5%E5%AD%B8%E5%8F%8B_Jacky_Cheung_2024.jpg",
       author: "am730",
       license: "CC BY-SA 4.0",
@@ -909,6 +984,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["周润发", "Chow Yun Fat", "發哥", "发哥"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Chow_Yun_Fat_for_wiki.jpg/500px-Chow_Yun_Fat_for_wiki.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628477/gamebuddy-celebrity/d8d4702477607130a8197746db9bf117.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Chow_Yun_Fat_for_wiki.jpg",
       author: "Sliceof",
       license: "CC BY-SA 3.0",
@@ -921,6 +997,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["Aragaki Yui", "新垣结衣"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Aragaki_Yui_from_%22%28Ab%29normal_Desire%22_at_Red_Carpet_of_the_Tokyo_International_Film_Festival_2023_%2853348431124%29_%28cropped%29.jpg/500px-Aragaki_Yui_from_%22%28Ab%29normal_Desire%22_at_Red_Carpet_of_the_Tokyo_International_Film_Festival_2023_%2853348431124%29_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628478/gamebuddy-celebrity/adb21c48bb6301e8b8bd04330a4dcf6b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Aragaki_Yui_from_%22(Ab)normal_Desire%22_at_Red_Carpet_of_the_Tokyo_International_Film_Festival_2023_(53348431124)_(cropped).jpg",
       author: "Dick Thomas Johnson from Tokyo, Japan",
       license: "CC BY 2.0",
@@ -933,6 +1010,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["A.R. Rahman", "拉曼", "Allah Rakha Rahman", "AR拉曼"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/AR_Rahman_At_The_%E2%80%98Marvel_Anthem%E2%80%99_Launch.jpg/500px-AR_Rahman_At_The_%E2%80%98Marvel_Anthem%E2%80%99_Launch.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628477/gamebuddy-celebrity/d75478827cdcb7861f95726119fd2616.jpg",
       source: "https://commons.wikimedia.org/wiki/File:AR_Rahman_At_The_%E2%80%98Marvel_Anthem%E2%80%99_Launch.jpg",
       author: "Dani Charles Silverscreen Media Inc. (https://silverscreen.in)",
       license: "CC BY-SA 3.0",
@@ -945,6 +1023,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["亞莉安娜", "爱莉安娜格兰德", "Ariana Grande-Butera"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/ArianaGrande-byPhilipRomano2.jpg/500px-ArianaGrande-byPhilipRomano2.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628477/gamebuddy-celebrity/f2817a7d4c454c877e05f94971948112.jpg",
       source: "https://commons.wikimedia.org/wiki/File:ArianaGrande-byPhilipRomano2.jpg",
       author: "PhilipRomano",
       license: "CC BY-SA 4.0",
@@ -957,6 +1036,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["莫妮卡贝鲁奇"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Monica_Bellucci_at_%22Kettic%C3%A8%22_photocall_during_the_79th_Locarno_Film_Festival_2_%28cropped%29.jpg/500px-Monica_Bellucci_at_%22Kettic%C3%A8%22_photocall_during_the_79th_Locarno_Film_Festival_2_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628479/gamebuddy-celebrity/97403dcf64da1300018d7aaa26095a83.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Monica_Bellucci_at_%22Kettic%C3%A8%22_photocall_during_the_79th_Locarno_Film_Festival_2_(cropped).jpg",
       author: "Walid Farouk",
       license: "CC BY-SA 4.0",
@@ -969,6 +1049,7 @@ const internationalQuestions: CelebrityQuestion[] = [
     aliases: ["宋慧乔", "송혜교"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Song_Hye_Kyo_2025_%EC%86%A1%ED%98%9C%EA%B5%90_02.jpg/500px-Song_Hye_Kyo_2025_%EC%86%A1%ED%98%9C%EA%B5%90_02.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628479/gamebuddy-celebrity/65948a54e076b3f2e2707e759f85e00b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Song_Hye_Kyo_2025_%EC%86%A1%ED%98%9C%EA%B5%90_02.jpg",
       author: "K-POPIT 케이팝잇",
       license: "CC BY 3.0",
@@ -984,6 +1065,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["周杰伦"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/%E5%92%AA%E5%92%95%E9%9F%B3%E4%B9%90%E7%9B%9B%E5%85%B8_%2825%29.jpg/500px-%E5%92%AA%E5%92%95%E9%9F%B3%E4%B9%90%E7%9B%9B%E5%85%B8_%2825%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628479/gamebuddy-celebrity/303d4033a0bd3d4fcef4344d8cf83aac.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E5%92%AA%E5%92%95%E9%9F%B3%E4%B9%90%E7%9B%9B%E5%85%B8_(25).jpg",
       author: "GEM_Ady (GEM_brilliant)",
       license: "CC BY 2.5",
@@ -996,6 +1078,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: [],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/e/eb/%E8%94%A1%E4%BE%9D%E6%9E%97%E5%87%BA%E5%B8%AD%E7%8E%8B%E5%9B%BD%E5%A4%A7%E5%B8%9D%E5%85%A8%E7%90%83%E5%B7%A1%E5%9B%9E%E8%B5%9B%E7%8E%B0%E5%9C%BA_cropped_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628479/gamebuddy-celebrity/1a6eeaa6ba5a2686c0814f64c396f83e.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E8%94%A1%E4%BE%9D%E6%9E%97%E5%87%BA%E5%B8%AD%E7%8E%8B%E5%9B%BD%E5%A4%A7%E5%B8%9D%E5%85%A8%E7%90%83%E5%B7%A1%E5%9B%9E%E8%B5%9B%E7%8E%B0%E5%9C%BA_cropped_(cropped).jpg",
       author: "Алый Король",
       license: "CC BY-SA 4.0",
@@ -1008,6 +1091,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["阿妹", "阿密特", "AMIT", "A-Mei Chang", "Chang Hui-mei", "张惠妹"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/ASMR_TOUR_IN_Zhengzhou_%28cropped%29.jpg/500px-ASMR_TOUR_IN_Zhengzhou_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628479/gamebuddy-celebrity/bd6c7660211eb61aa0be2328cec77955.jpg",
       source: "https://commons.wikimedia.org/wiki/File:ASMR_TOUR_IN_Zhengzhou_(cropped).jpg",
       author: "User160802",
       license: "CC0",
@@ -1020,6 +1104,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["吳俊霖", "吴俊霖", "Wu Chun-lin", "Wu Pai"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/201406%E4%BC%8D%E4%BD%B0.jpg/500px-201406%E4%BC%8D%E4%BD%B0.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628479/gamebuddy-celebrity/c3345ac113b54deaf26c3febd1fb2a8a.jpg",
       source: "https://commons.wikimedia.org/wiki/File:201406%E4%BC%8D%E4%BD%B0.jpg",
       author: "Wubaiclub",
       license: "CC BY-SA 4.0",
@@ -1032,6 +1117,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Yang Cheng-lin", "杨丞琳"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Rainie_Yang_2010.jpg/500px-Rainie_Yang_2010.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628480/gamebuddy-celebrity/5821940e4be46f4f8fce7866d90ee94e.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Rainie_Yang_2010.jpg",
       author: "spar yen",
       license: "CC BY-SA 2.0",
@@ -1044,6 +1130,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Wang Hsin-ling", "Cyndi"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/CyndiWang.jpg/500px-CyndiWang.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628480/gamebuddy-celebrity/f78cb2c436329216d4a574de240577c5.jpg",
       source: "https://commons.wikimedia.org/wiki/File:CyndiWang.jpg",
       author: "Ccm306728",
       license: "CC BY-SA 4.0",
@@ -1056,6 +1143,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Hebe", "Tien Fu-chen", "Tian Fuzhen"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Hebe_HK.jpg/500px-Hebe_HK.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628480/gamebuddy-celebrity/d6e8c4e94ee8f920c09fcc4baa6718eb.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Hebe_HK.jpg",
       author: "bubiwing",
       license: "CC BY-SA 2.0",
@@ -1068,6 +1156,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Lin I-chen", "Lin Yi-chen"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/20240418-ArielLin.jpg/500px-20240418-ArielLin.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628480/gamebuddy-celebrity/d889807a038f60b6f10b12bf4c1fbd89.jpg",
       source: "https://commons.wikimedia.org/wiki/File:20240418-ArielLin.jpg",
       author: "Hsuzy",
       license: "CC BY-SA 4.0",
@@ -1080,6 +1169,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Hsu Chi", "林立慧"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Shu_Qi_at_the_2025_Toronto_International_Film_Festival._01_%28cropped%29.jpg/500px-Shu_Qi_at_the_2025_Toronto_International_Film_Festival._01_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628480/gamebuddy-celebrity/c4ffa4e7043e93250d8b472648242490.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Shu_Qi_at_the_2025_Toronto_International_Film_Festival._01_(cropped).jpg",
       author: "Sara Komatsu / WikiPortraits",
       license: "CC BY-SA 4.0",
@@ -1092,6 +1182,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Zhang Zhen", "张震"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Chang_Chen_Cannes_2018.jpg/500px-Chang_Chen_Cannes_2018.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628481/gamebuddy-celebrity/a010ff119c644a4ac39f3bf4294200e4.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Chang_Chen_Cannes_2018.jpg",
       author: "Georges Biard",
       license: "CC BY-SA 4.0",
@@ -1104,6 +1195,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Chiling Lin", "Lin Zhiling"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Lin_Chi-Ling_%28cropped%29.jpg/500px-Lin_Chi-Ling_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628482/gamebuddy-celebrity/484a556895eb343a2d7ea8925fc61e93.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Lin_Chi-Ling_(cropped).jpg",
       author: "LGEPR",
       license: "CC BY 2.0",
@@ -1116,6 +1208,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["阿信", "五月天阿信", "Mayday Ashin", "Chen Xin-hong", "陈信宏"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Mayday_Ashin_%40Taipei_Dome_20260704.jpg/500px-Mayday_Ashin_%40Taipei_Dome_20260704.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628482/gamebuddy-celebrity/8d4fad6188ed7ae91bc9957bc204821f.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Mayday_Ashin_@Taipei_Dome_20260704.jpg",
       author: "Sinsyuan",
       license: "CC BY-SA 4.0",
@@ -1128,6 +1221,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Hsu Kuang-han", "Greg Han Hsu", "许光汉"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/%E8%A8%B1%E5%85%89%E6%BC%A2_-_%E6%8C%91%E6%88%B0%E4%B8%8D%E8%A8%B1%E8%AA%AA%E8%A9%B1%EF%BC%81ELLE_Taiwan_02.png/500px-%E8%A8%B1%E5%85%89%E6%BC%A2_-_%E6%8C%91%E6%88%B0%E4%B8%8D%E8%A8%B1%E8%AA%AA%E8%A9%B1%EF%BC%81ELLE_Taiwan_02.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628483/gamebuddy-celebrity/2be8ffb0fb4c5c62c1bbc81c67723af9.png",
       source: "https://commons.wikimedia.org/wiki/File:%E8%A8%B1%E5%85%89%E6%BC%A2_-_%E6%8C%91%E6%88%B0%E4%B8%8D%E8%A8%B1%E8%AA%AA%E8%A9%B1%EF%BC%81ELLE_Taiwan_02.png",
       author: "ELLE Taiwan",
       license: "CC BY 3.0",
@@ -1140,6 +1234,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Huang Li-ling", "Huang Liling", "黄丽玲"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/3/39/%E9%87%91%E9%A6%AC59%EF%BC%8F%E8%80%B3%E6%9C%B5%E6%87%B7%E5%AD%95%EF%BC%81A-Lin%E7%8D%BB%E5%94%B1%E9%9B%BB%E5%BD%B1%E6%AD%8C%E6%9B%B2_%E5%B0%AC%E8%88%9E12%E5%90%8D%E5%A3%AF%E6%BC%A2%E5%97%A8%E7%BF%BB%E5%85%A8%E5%A0%B4_%281%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628482/gamebuddy-celebrity/f318d3775adf4cddaca529f2043a6c9d.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E9%87%91%E9%A6%AC59%EF%BC%8F%E8%80%B3%E6%9C%B5%E6%87%B7%E5%AD%95%EF%BC%81A-Lin%E7%8D%BB%E5%94%B1%E9%9B%BB%E5%BD%B1%E6%AD%8C%E6%9B%B2_%E5%B0%AC%E8%88%9E12%E5%90%8D%E5%A3%AF%E6%BC%A2%E5%97%A8%E7%BF%BB%E5%85%A8%E5%A0%B4_(1).jpg",
       author: "娛樂星聞",
       license: "CC BY 3.0",
@@ -1152,6 +1247,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Tzuyu", "Chou Tzu-yu", "Zhou Ziyu", "쯔위"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Twice_in_Seattle_2026_-_TWICE._Tzuyu_%2855045325500%29_%28cropped%29.jpg/500px-Twice_in_Seattle_2026_-_TWICE._Tzuyu_%2855045325500%29_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628482/gamebuddy-celebrity/01bd8b31a528a3d9afc6f9b5dae0f20c.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Twice_in_Seattle_2026_-_TWICE._Tzuyu_(55045325500)_(cropped).jpg",
       author: "David Lee from Redmond, WA, USA",
       license: "CC BY 4.0",
@@ -1164,6 +1260,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Juan Ching-tien", "Ruan Jingtian", "阮经天"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Ethan_Juan_at_83rd_Venice_International_Film_Festival-21_%28cropped%29.jpg/500px-Ethan_Juan_at_83rd_Venice_International_Film_Festival-21_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628482/gamebuddy-celebrity/36232ec0d2ff5f5b1959df2fa89dcdc3.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Ethan_Juan_at_83rd_Venice_International_Film_Festival-21_(cropped).jpg",
       author: "Luca Fazzolari, Venice Photographer / LucaFazPhoto on Wikimedia Commons",
       license: "CC BY-SA 4.0",
@@ -1176,6 +1273,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["邓丽君", "Deng Lijun", "Teng Li-chun"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/c/c9/Teresa_Teng_US_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628484/gamebuddy-celebrity/488a6e8db0ec587f3be8ee3a34c222a1.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Teresa_Teng_US_(cropped).jpg",
       author: "Unknown author",
       license: "Public domain",
@@ -1188,6 +1286,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["费玉清", "小哥", "張彥亭"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/3/3d/%E3%80%8A%E5%9B%BD%E6%B0%91%E7%BE%8E%E5%B0%91%E5%A5%B3%E3%80%8B_%E8%B4%B9%E7%8E%89%E6%B8%85.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628484/gamebuddy-celebrity/da6f47f37e18f407ebf62185af7eb698.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E3%80%8A%E5%9B%BD%E6%B0%91%E7%BE%8E%E5%B0%91%E5%A5%B3%E3%80%8B_%E8%B4%B9%E7%8E%89%E6%B8%85.jpg",
       author: "湖南衛視芒果TV官方頻道 (截圖：Masdggg)",
       license: "CC BY 3.0",
@@ -1200,6 +1299,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["二姐", "Chiang Hui", "Jiang Hui"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/d/de/Jody_Chiang_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628484/gamebuddy-celebrity/edeb79e6d29d5fe45e11acd884b51320.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Jody_Chiang_(cropped).jpg",
       author: "臺北市政府",
       license: "Attribution",
@@ -1212,6 +1312,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Cai Qin", "Tsai Ching"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Tsai_Chin.jpg/500px-Tsai_Chin.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628485/gamebuddy-celebrity/e8b74a46e5fc20dbf8ff4598683ee982.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Tsai_Chin.jpg",
       author: "Guy K.T.Heah from Kuala Lumpur, Malaysia",
       license: "CC BY 2.0",
@@ -1224,6 +1325,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Li Zongsheng", "Lee Tsung-sheng"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Jonathan_Lee_2014_Nanking_cr.jpg/500px-Jonathan_Lee_2014_Nanking_cr.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628484/gamebuddy-celebrity/3ebbd997a65f2bb1425dce1184a5968d.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Jonathan_Lee_2014_Nanking_cr.jpg",
       author: "Silly Dennis",
       license: "CC BY 2.0",
@@ -1236,6 +1338,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["罗大佑", "Luo Dayou", "Luo Da-you"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Lo_Ta-yu_%E7%BE%85%E5%A4%A7%E4%BD%91_2011_%28cropped%29.jpg/500px-Lo_Ta-yu_%E7%BE%85%E5%A4%A7%E4%BD%91_2011_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628484/gamebuddy-celebrity/5c7a28c5939dbdc0e24e1660cd0ff2e9.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Lo_Ta-yu_%E7%BE%85%E5%A4%A7%E4%BD%91_2011_(cropped).jpg",
       author: "Daniel M Shih",
       license: "CC BY-SA 2.0",
@@ -1248,6 +1351,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["苏慧伦", "Su Hui-lun"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/%E8%98%87%E6%85%A7%E5%80%AB_%285247940303%29.jpg/500px-%E8%98%87%E6%85%A7%E5%80%AB_%285247940303%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628486/gamebuddy-celebrity/2fd90180c363777b22f82f63a6739d5c.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E8%98%87%E6%85%A7%E5%80%AB_(5247940303).jpg",
       author: "音樂雯",
       license: "CC BY-SA 2.0",
@@ -1260,6 +1364,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["刘若英", "Liu Ruoying", "奶茶"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/d/de/Rene_Liu.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628486/gamebuddy-celebrity/f27082025b1007af480c1d14074d5a68.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Rene_Liu.jpg",
       author: "Reke",
       license: "CC BY 3.0",
@@ -1272,6 +1377,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Xu Ruoxuan", "Hsu Jo-hsuan", "ビビアンスー"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Vivian6comp.jpg/500px-Vivian6comp.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628486/gamebuddy-celebrity/1caa03a335261d59ad26fcc88f86f319.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Vivian6comp.jpg",
       author: "David Barker",
       license: "CC BY-SA 3.0",
@@ -1284,6 +1390,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["许茹芸", "Xu Ruyun"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Valen_hsu.jpg/500px-Valen_hsu.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628486/gamebuddy-celebrity/81dd3c42e17114dc331418997e934460.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Valen_hsu.jpg",
       author: "Benson74",
       license: "CC BY-SA 2.0",
@@ -1296,6 +1403,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["陶晶莹", "陶子", "Tao Ching-ying"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/1/1b/%E7%AC%AC53%E5%B1%86%E9%87%91%E9%A6%AC%E7%8D%8E%E5%85%B8%E7%A6%AE%E4%B8%BB%E6%8C%81%E4%BA%BA%E9%99%B6%E6%99%B6%E7%91%A9.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628486/gamebuddy-celebrity/21aa37302878cdbe746c3d13d7dff30c.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E7%AC%AC53%E5%B1%86%E9%87%91%E9%A6%AC%E7%8D%8E%E5%85%B8%E7%A6%AE%E4%B8%BB%E6%8C%81%E4%BA%BA%E9%99%B6%E6%99%B6%E7%91%A9.jpg",
       author: "郭日曉 / 中央通訊社",
       license: "Public domain",
@@ -1308,6 +1416,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["小S", "Elephant Dee", "Hsu Hsi-ti"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Dee_Hsu_in_2023.png/500px-Dee_Hsu_in_2023.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628486/gamebuddy-celebrity/c527f1b84e74c1407f827480308c283c.png",
       source: "https://commons.wikimedia.org/wiki/File:Dee_Hsu_in_2023.png",
       author: "Play大明星",
       license: "CC BY 3.0",
@@ -1320,6 +1429,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["大S", "Hsu Hsi-yuan"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Barbie_Hsu_Decorte.jpg/500px-Barbie_Hsu_Decorte.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628488/gamebuddy-celebrity/638c522a11b7ea3eaa0eb96376267ccb.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Barbie_Hsu_Decorte.jpg",
       author: "Play大明星",
       license: "CC BY 3.0",
@@ -1332,6 +1442,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Cai Kangyong", "Tsai Kang-yung"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/20200312%E2%80%94Kevin_Tsai_%E8%94%A1%E5%BA%B7%E6%B0%B8%2C_interview%2C_Elle_Taiwan_screenshot_%2803m14s%29.jpg/500px-20200312%E2%80%94Kevin_Tsai_%E8%94%A1%E5%BA%B7%E6%B0%B8%2C_interview%2C_Elle_Taiwan_screenshot_%2803m14s%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628487/gamebuddy-celebrity/dd7db606f3c97f224406372927364b03.jpg",
       source: "https://commons.wikimedia.org/wiki/File:20200312%E2%80%94Kevin_Tsai_%E8%94%A1%E5%BA%B7%E6%B0%B8,_interview,_Elle_Taiwan_screenshot_(03m14s).jpg",
       author: "Elle Taiwan",
       license: "CC BY 3.0",
@@ -1344,6 +1455,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["吴宗宪", "憲哥", "Wu Tsung-hsien", "Wu Zongxian"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/0/0b/Jacky_Wu_20221013.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628488/gamebuddy-celebrity/da623b023d0ab1505fc1458a36af11d5.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Jacky_Wu_20221013.jpg",
       author: "娛樂星聞",
       license: "CC BY 3.0",
@@ -1356,6 +1468,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["罗志祥", "小豬", "小猪", "Lo Chih-hsiang", "Luo Zhixiang"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/20131118%E9%A6%99%E6%B8%AF%E7%8D%85%E5%AD%90%E5%90%BC%E7%B0%BD%E5%90%8D%E6%9C%83.jpg/500px-20131118%E9%A6%99%E6%B8%AF%E7%8D%85%E5%AD%90%E5%90%BC%E7%B0%BD%E5%90%8D%E6%9C%83.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628487/gamebuddy-celebrity/d70c31b021189cc7d0dd4a8a6fc8485b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:20131118%E9%A6%99%E6%B8%AF%E7%8D%85%E5%AD%90%E5%90%BC%E7%B0%BD%E5%90%8D%E6%9C%83.jpg",
       author: "Elessarcid",
       license: "CC BY-SA 3.0",
@@ -1368,6 +1481,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Selina", "Ren Jiaxuan"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/20220422_Selina_Jen_face_equality.png/500px-20220422_Selina_Jen_face_equality.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628487/gamebuddy-celebrity/aa2a23d54501c81c74d9698cdf500f64.png",
       source: "https://commons.wikimedia.org/wiki/File:20220422_Selina_Jen_face_equality.png",
       author: "陽光基金會 / Play大明星",
       license: "CC BY 4.0",
@@ -1380,6 +1494,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["陈妍希", "Chen Yanxi"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Michelle_Chen.jpg/500px-Michelle_Chen.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628488/gamebuddy-celebrity/89b2f47d0d209da9840e1aeb73a0a39c.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Michelle_Chen.jpg",
       author: "Ben Cheng",
       license: "CC BY-SA 2.0",
@@ -1392,6 +1507,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["吴慷仁"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/8/8f/Wu_Kang-ren_20221022.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628489/gamebuddy-celebrity/ba6f3fffa91f4c1f484b51d30c5f0868.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Wu_Kang-ren_20221022.jpg",
       author: "娛樂星聞",
       license: "CC BY 3.0",
@@ -1404,6 +1520,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["张孝全", "Chang Hsiao-chuan", "Zhang Xiaoquan"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Chang-Hsiao-chuan.jpg/500px-Chang-Hsiao-chuan.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628489/gamebuddy-celebrity/79f93a0c604a61c4c45447bdd60611f3.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Chang-Hsiao-chuan.jpg",
       author: "邱鈺鋒",
       license: "CC BY-SA 4.0",
@@ -1416,6 +1533,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["桂纶镁", "Kwai Lun-mei", "Gui Lunmei"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/c/ce/Gwei_Lun-mei_20220611.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628489/gamebuddy-celebrity/d7971ecd7b24ad8ac32bfe10316625e3.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Gwei_Lun-mei_20220611.jpg",
       author: "PlayIN",
       license: "CC BY 3.0",
@@ -1428,6 +1546,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Lin Hsin-ju", "Lin Xinru"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Ruby_Lin_in_Shanghai%2C_China_in_2012.jpg/500px-Ruby_Lin_in_Shanghai%2C_China_in_2012.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628489/gamebuddy-celebrity/87c25fa53194b10cd217ac1a49e97590.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Ruby_Lin_in_Shanghai,_China_in_2012.jpg",
       author: "getdownbe",
       license: "CC BY-SA 3.0",
@@ -1440,6 +1559,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["刘以豪", "Liu Yi-hao"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/181005_%EC%A0%9C_6%ED%9A%8C_%EB%A7%88%EB%A6%AC%EB%81%8C%EB%A0%88%EB%A5%B4_%EC%95%84%EC%8B%9C%EC%95%84%EC%8A%A4%ED%83%80%EC%96%B4%EC%9B%8C%EC%A6%88_01.png/500px-181005_%EC%A0%9C_6%ED%9A%8C_%EB%A7%88%EB%A6%AC%EB%81%8C%EB%A0%88%EB%A5%B4_%EC%95%84%EC%8B%9C%EC%95%84%EC%8A%A4%ED%83%80%EC%96%B4%EC%9B%8C%EC%A6%88_01.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628490/gamebuddy-celebrity/1448f131b65d314f53bb793b9d023919.png",
       source: "https://commons.wikimedia.org/wiki/File:181005_%EC%A0%9C_6%ED%9A%8C_%EB%A7%88%EB%A6%AC%EB%81%8C%EB%A0%88%EB%A5%B4_%EC%95%84%EC%8B%9C%EC%95%84%EC%8A%A4%ED%83%80%EC%96%B4%EC%9B%8C%EC%A6%88_01.png",
       author: "NINE STARS",
       license: "CC BY 3.0",
@@ -1452,6 +1572,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["陈柏霖", "Chen Bolin", "Chen Po-lin"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/a/a0/Chen_Bolin_20220611.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628489/gamebuddy-celebrity/fc4d4f35dfd18ca2fd07123701c3bee2.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Chen_Bolin_20220611.jpg",
       author: "PlayIN",
       license: "CC BY 3.0",
@@ -1464,6 +1585,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["陈意涵", "Chen Yihan"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/181005_%EC%A0%9C_6%ED%9A%8C_%EB%A7%88%EB%A6%AC%EB%81%8C%EB%A0%88%EB%A5%B4_%EC%95%84%EC%8B%9C%EC%95%84%EC%8A%A4%ED%83%80%EC%96%B4%EC%9B%8C%EC%A6%88_02.png/500px-181005_%EC%A0%9C_6%ED%9A%8C_%EB%A7%88%EB%A6%AC%EB%81%8C%EB%A0%88%EB%A5%B4_%EC%95%84%EC%8B%9C%EC%95%84%EC%8A%A4%ED%83%80%EC%96%B4%EC%9B%8C%EC%A6%88_02.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628491/gamebuddy-celebrity/e40402d2860582e16053cf804a11451c.png",
       source: "https://commons.wikimedia.org/wiki/File:181005_%EC%A0%9C_6%ED%9A%8C_%EB%A7%88%EB%A6%AC%EB%81%8C%EB%A0%88%EB%A5%B4_%EC%95%84%EC%8B%9C%EC%95%84%EC%8A%A4%ED%83%80%EC%96%B4%EC%9B%8C%EC%A6%88_02.png",
       author: "NINE STARS",
       license: "CC BY 3.0",
@@ -1476,6 +1598,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["谢盈萱", "Xie Yingxuan"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/5/5e/Hsieh_Ying-xuan_2022-11-19.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628491/gamebuddy-celebrity/ac7139acb7c1a5939fdb2175d806c57e.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Hsieh_Ying-xuan_2022-11-19.jpg",
       author: "PlayIN",
       license: "CC BY 3.0",
@@ -1488,6 +1611,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["卢广仲", "Lu Guangzhong"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/20180223CrowdLu2.jpg/500px-20180223CrowdLu2.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628491/gamebuddy-celebrity/68d410102ab63fabea90c0938fca14b7.jpg",
       source: "https://commons.wikimedia.org/wiki/File:20180223CrowdLu2.jpg",
       author: "Shekwashaaa",
       license: "CC BY-SA 4.0",
@@ -1500,6 +1624,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["萧敬腾", "Hsiao Ching-teng", "Xiao Jingteng"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Jam_at_2012_Macau_concert.jpg/500px-Jam_at_2012_Macau_concert.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628491/gamebuddy-celebrity/e4025f08cb68090d1194917487298134.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Jam_at_2012_Macau_concert.jpg",
       author: "Yvont",
       license: "CC BY-SA 3.0",
@@ -1512,6 +1637,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["陈嘉桦", "Ella", "Chen Chia-hua"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/202511117_Ella_Chen_it%27s_me_tour-2.png/500px-202511117_Ella_Chen_it%27s_me_tour-2.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628491/gamebuddy-celebrity/82863290cf928a17d8709cb3b025a7d4.png",
       source: "https://commons.wikimedia.org/wiki/File:202511117_Ella_Chen_it%27s_me_tour-2.png",
       author: "三立新聞 勁樺娛樂",
       license: "CC BY 4.0",
@@ -1524,6 +1650,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["贾静雯", "Jia Jingwen"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Alyssa_Chia_2007.jpg/500px-Alyssa_Chia_2007.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628491/gamebuddy-celebrity/b0700cc1f685ff74e057ab1f6409a2d5.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Alyssa_Chia_2007.jpg",
       author: "Roger Wo",
       license: "CC BY 2.0",
@@ -1536,6 +1663,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["周兴哲", "Chou Hsing-che"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Eric_Chou_2022-11-19.jpg/500px-Eric_Chou_2022-11-19.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628492/gamebuddy-celebrity/3b4af57b13a39e721f98c410f75e6010.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Eric_Chou_2022-11-19.jpg",
       author: "娛樂星聞",
       license: "CC BY 3.0",
@@ -1548,6 +1676,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["热狗", "姚中仁", "MC熱狗", "MC热狗"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/MC_HotDog_with_Adidas_microphone_20120504.jpg/500px-MC_HotDog_with_Adidas_microphone_20120504.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628493/gamebuddy-celebrity/2367bb4454b1225ef0cf6d102a763272.jpg",
       source: "https://commons.wikimedia.org/wiki/File:MC_HotDog_with_Adidas_microphone_20120504.jpg",
       author: "邱鈺鋒",
       license: "CC BY-SA 4.0",
@@ -1560,6 +1689,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Lin Youjia"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Yoga-Lin.jpg/500px-Yoga-Lin.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628493/gamebuddy-celebrity/2e1238bc125a4d9c4fb5079ec745fba3.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Yoga-Lin.jpg",
       author: "邱鈺鋒",
       license: "CC BY-SA 4.0",
@@ -1572,6 +1702,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["曾敬骅", "Zeng Jinghua"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Tseng_Jing-Hua_ELLE_Taiwan_Interview.png/500px-Tseng_Jing-Hua_ELLE_Taiwan_Interview.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628493/gamebuddy-celebrity/bbd236f8d4c53c7cf4db403e99d4e856.png",
       source: "https://commons.wikimedia.org/wiki/File:Tseng_Jing-Hua_ELLE_Taiwan_Interview.png",
       author: "ELLE Taiwan",
       license: "CC BY 3.0",
@@ -1584,6 +1715,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Dai Ziying", "戴资颖", "小戴"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Yonex_Chinese_Taipei_Open_2016_-_Semifinal_-_Tai_Tzu-ying_vs_Nitchaon_Jindapol_01.jpg/500px-Yonex_Chinese_Taipei_Open_2016_-_Semifinal_-_Tai_Tzu-ying_vs_Nitchaon_Jindapol_01.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628493/gamebuddy-celebrity/b0e37b2567286ef312dbb4625b5dd545.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Yonex_Chinese_Taipei_Open_2016_-_Semifinal_-_Tai_Tzu-ying_vs_Nitchaon_Jindapol_01.jpg",
       author: "Chartlin",
       license: "CC BY-SA 4.0",
@@ -1596,6 +1728,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Zhou Tiancheng"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Chou_Tien-Chen_in_2022_Taipei_Open_%28cropped%29.jpg/500px-Chou_Tien-Chen_in_2022_Taipei_Open_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628493/gamebuddy-celebrity/15fbdbf1dfe7ff116dce1723fe7e20e0.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Chou_Tien-Chen_in_2022_Taipei_Open_(cropped).jpg",
       author: "臺北市政府體育局",
       license: "Government Website Open Information Announcement",
@@ -1608,6 +1741,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Wang Qilin", "王齐麟"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Wang_Chi-lin_portrait_%28Trimmed%29.jpg/500px-Wang_Chi-lin_portrait_%28Trimmed%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628494/gamebuddy-celebrity/39c5cf5c5d602300aa259f6dd786243b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Wang_Chi-lin_portrait_(Trimmed).jpg",
       author: "總統府",
       license: "CC BY 2.0",
@@ -1620,6 +1754,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Lin Yuting"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Lin_Yu-ting_2024.jpg/500px-Lin_Yu-ting_2024.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628494/gamebuddy-celebrity/77076c7877918621ef7f67cbebff3b71.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Lin_Yu-ting_2024.jpg",
       author: "總統府",
       license: "Government Website Open Information Announcement",
@@ -1632,6 +1767,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Guo Xingchun"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Kuo_Hsing-Chun_20170907_%28cropped%29.jpg/500px-Kuo_Hsing-Chun_20170907_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628494/gamebuddy-celebrity/9a08b4b40b3634f1d53db9cf1215eb9d.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Kuo_Hsing-Chun_20170907_(cropped).jpg",
       author: "總統府",
       license: "CC BY 2.0",
@@ -1644,6 +1780,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Zheng Yijing", "郑怡静"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Cheng_I_Ching_WTTC_2016_%28cropped%29.jpg/500px-Cheng_I_Ching_WTTC_2016_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628494/gamebuddy-celebrity/a12b402a505d318ed99eb38d4bcbfbb0.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Cheng_I_Ching_WTTC_2016_(cropped).jpg",
       author: "XIAOYU TANG",
       license: "CC BY-SA 2.5",
@@ -1656,6 +1793,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Lin Yunru", "小林同學"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Table_tennis_at_the_2018_Summer_Youth_Olympics_%E2%80%93_Men%27s_Singles_Bronze_Medal_Match_501_%28cropped%29.jpg/500px-Table_tennis_at_the_2018_Summer_Youth_Olympics_%E2%80%93_Men%27s_Singles_Bronze_Medal_Match_501_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628494/gamebuddy-celebrity/a01c431aa42477204fd3625355baa499.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Table_tennis_at_the_2018_Summer_Youth_Olympics_%E2%80%93_Men%27s_Singles_Bronze_Medal_Match_501_(cropped).jpg",
       author: "Marcus Cyron",
       license: "CC BY-SA 3.0",
@@ -1668,6 +1806,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Chuan Chih-Yuan", "庄智渊"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Mondial_Ping_-_Men%27s_Doubles_-_Semifinals_-_23.jpg/500px-Mondial_Ping_-_Men%27s_Doubles_-_Semifinals_-_23.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628494/gamebuddy-celebrity/94993f30d2bf757febcd3244e86c0c9b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Mondial_Ping_-_Men%27s_Doubles_-_Semifinals_-_23.jpg",
       author: "Pierre-Yves Beaudouin / Wikimedia Commons",
       license: "CC BY-SA 3.0",
@@ -1680,6 +1819,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Wang Borong", "大王"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/%E7%8E%8B%E6%9F%8F%E8%9E%8D%E5%AE%88%E5%82%99_%E6%97%A5%E8%81%B7%E7%81%AB%E8%85%BF2019_%28cropped%29.jpg/500px-%E7%8E%8B%E6%9F%8F%E8%9E%8D%E5%AE%88%E5%82%99_%E6%97%A5%E8%81%B7%E7%81%AB%E8%85%BF2019_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628495/gamebuddy-celebrity/e0c453ee984c80ffd3dcd8bc15d3de62.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E6%9F%8F%E8%9E%8D%E5%AE%88%E5%82%99_%E6%97%A5%E8%81%B7%E7%81%AB%E8%85%BF2019_(cropped).jpg",
       author: "Liang on Flickr (Original version) 佾珜 (Crop)",
       license: "CC BY-SA 2.0",
@@ -1692,6 +1832,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["彭政闵", "恰恰"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/2008_Taipei_IT_Month_Day9_Garmin_Cheng-ming_Peng_interviewed_by_VideoLand.jpg/500px-2008_Taipei_IT_Month_Day9_Garmin_Cheng-ming_Peng_interviewed_by_VideoLand.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628495/gamebuddy-celebrity/fde88cff2ce1ef47cee371fb229d657c.jpg",
       source: "https://commons.wikimedia.org/wiki/File:2008_Taipei_IT_Month_Day9_Garmin_Cheng-ming_Peng_interviewed_by_VideoLand.jpg",
       author: "Rico Shen",
       license: "CC BY-SA 4.0",
@@ -1704,6 +1845,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Chen Jiexian", "陈杰宪"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/1/12/2024.11.26_%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C2024%E5%B9%B4%E4%B8%96%E7%95%8C%E6%A3%92%E7%90%8312%E5%BC%B7%E8%B3%BD%E4%BB%A3%E8%A1%A8%E9%9A%8A%E3%80%8D_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628495/gamebuddy-celebrity/4a6f3509465cbd0ac6891e6c4f0859b3.jpg",
       source: "https://commons.wikimedia.org/wiki/File:2024.11.26_%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C2024%E5%B9%B4%E4%B8%96%E7%95%8C%E6%A3%92%E7%90%8312%E5%BC%B7%E8%B3%BD%E4%BB%A3%E8%A1%A8%E9%9A%8A%E3%80%8D_(cropped).jpg",
       author: "中華民國總統府",
       license: "CC BY 2.0",
@@ -1716,6 +1858,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["潘威伦"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/2008LeisureTaiwan_Day2_ESPN_Wei-lun_Pan.jpg/500px-2008LeisureTaiwan_Day2_ESPN_Wei-lun_Pan.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628495/gamebuddy-celebrity/cde7a90effdd0986e871d47be0a70bf4.jpg",
       source: "https://commons.wikimedia.org/wiki/File:2008LeisureTaiwan_Day2_ESPN_Wei-lun_Pan.jpg",
       author: "Rico Shen",
       license: "CC BY-SA 4.0",
@@ -1728,6 +1871,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Wang Chien-ming"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Chien-Ming_Wang_%282312062796%29.jpg/500px-Chien-Ming_Wang_%282312062796%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628495/gamebuddy-celebrity/ba545ab8a0ae896583b3fc01d7282bda.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Chien-Ming_Wang_(2312062796).jpg",
       author: "Keith Allison from Hanover, MD, USA",
       license: "CC BY-SA 2.0",
@@ -1740,6 +1884,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Chen Wei-yin", "陈伟殷"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Wei-Yin_Chen_on_May_10%2C_2012_%281%29.jpg/500px-Wei-Yin_Chen_on_May_10%2C_2012_%281%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628495/gamebuddy-celebrity/2b0eabbb35dc96629589413d01ece093.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Wei-Yin_Chen_on_May_10,_2012_(1).jpg",
       author: "Keith Allison on Flickr",
       license: "CC BY-SA 2.0",
@@ -1752,6 +1897,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Chen Chin-feng", "陈金锋", "鋒哥"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/%E9%99%B3%E9%87%91%E9%8B%92%E5%BC%95%E9%80%80%E8%B3%BD_%28Cropped%29.jpg/500px-%E9%99%B3%E9%87%91%E9%8B%92%E5%BC%95%E9%80%80%E8%B3%BD_%28Cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628496/gamebuddy-celebrity/149bcb453b86fb560f0a5e437bc17aec.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E9%87%91%E9%8B%92%E5%BC%95%E9%80%80%E8%B3%BD_(Cropped).jpg",
       author: "Gene Wang on Flickr (Original version) 佾珜 (Crop)",
       license: "CC BY-SA 2.0",
@@ -1764,6 +1910,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Yu-Cheng Chang", "张育成"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Yu_Chang_%2852103060016%29_%28cropped%29.jpg/500px-Yu_Chang_%2852103060016%29_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628496/gamebuddy-celebrity/6d248ec3e48c929afd9bbe2fcfe4235d.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Yu_Chang_(52103060016)_(cropped).jpg",
       author: "Erik Drost",
       license: "CC BY 2.0",
@@ -1776,6 +1923,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Yen-hsun Lu", "卢彦勋"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Yen-hsun_Lu_%28TPE%29_%289637415887%29.jpg/500px-Yen-hsun_Lu_%28TPE%29_%289637415887%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628496/gamebuddy-celebrity/8d99ece135336d28ba18480ca2730949.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Yen-hsun_Lu_(TPE)_(9637415887).jpg",
       author: "robbiesaurus from Smithtown, NY, USA",
       license: "CC BY-SA 2.0",
@@ -1788,6 +1936,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Su-wei Hsieh", "谢淑薇"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Hsieh_Su-wei_%282023_French_Open%29_05_%28cropped%29.jpg/500px-Hsieh_Su-wei_%282023_French_Open%29_05_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628496/gamebuddy-celebrity/93431bc3daef953f8853448ec612346b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Hsieh_Su-wei_(2023_French_Open)_05_(cropped).jpg",
       author: "Hameltion",
       license: "CC BY-SA 4.0",
@@ -1800,6 +1949,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Chan Yung-jan", "詹咏然"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Chan_YJ._WM17_%282%29_%2836016691142%29.jpg/500px-Chan_YJ._WM17_%282%29_%2836016691142%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628496/gamebuddy-celebrity/9e5613513f09da34e353f7e39797fa89.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Chan_YJ._WM17_(2)_(36016691142).jpg",
       author: "si.robi",
       license: "CC BY-SA 2.0",
@@ -1812,6 +1962,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Tseng Ya-ni"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/2009_Women%27s_British_Open_-_Yani_Tseng_%2823%29.jpg/500px-2009_Women%27s_British_Open_-_Yani_Tseng_%2823%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628497/gamebuddy-celebrity/7979565d65f371b82620a207feb9eec6.jpg",
       source: "https://commons.wikimedia.org/wiki/File:2009_Women%27s_British_Open_-_Yani_Tseng_(23).jpg",
       author: "Wojciech Migda (wmigda)",
       license: "CC BY-SA 3.0",
@@ -1824,6 +1975,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Tang Jiahong", "唐嘉鸿"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/08.16_%E7%B8%BD%E7%B5%B1%E8%88%87%E5%89%AF%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C2024%E5%B9%B4%E7%AC%AC33%E5%B1%86%E5%B7%B4%E9%BB%8E%E5%A5%A7%E6%9E%97%E5%8C%B9%E5%85%8B%E9%81%8B%E5%8B%95%E6%9C%83%E4%BB%A3%E8%A1%A8%E5%9C%98_-_53926702705_%28Tang_Chia-hung_cropped%29.jpg/500px-08.16_%E7%B8%BD%E7%B5%B1%E8%88%87%E5%89%AF%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C2024%E5%B9%B4%E7%AC%AC33%E5%B1%86%E5%B7%B4%E9%BB%8E%E5%A5%A7%E6%9E%97%E5%8C%B9%E5%85%8B%E9%81%8B%E5%8B%95%E6%9C%83%E4%BB%A3%E8%A1%A8%E5%9C%98_-_53926702705_%28Tang_Chia-hung_cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628498/gamebuddy-celebrity/d32fc3e5a53a1ae40f73b06fb0ec6fed.jpg",
       source: "https://commons.wikimedia.org/wiki/File:08.16_%E7%B8%BD%E7%B5%B1%E8%88%87%E5%89%AF%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C2024%E5%B9%B4%E7%AC%AC33%E5%B1%86%E5%B7%B4%E9%BB%8E%E5%A5%A7%E6%9E%97%E5%8C%B9%E5%85%8B%E9%81%8B%E5%8B%95%E6%9C%83%E4%BB%A3%E8%A1%A8%E5%9C%98_-_53926702705_(Tang_Chia-hung_cropped).jpg",
       author: "總統府",
       license: "CC BY 2.0",
@@ -1836,6 +1988,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Yang Yongwei", "杨勇纬"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/%E6%A5%8A%E5%8B%87%E7%B7%AF.jpg/500px-%E6%A5%8A%E5%8B%87%E7%B7%AF.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628498/gamebuddy-celebrity/4c28086c9c1c1a0c7962015d36a8759a.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E6%A5%8A%E5%8B%87%E7%B7%AF.jpg",
       author: "臺中市政府運動局",
       license: "Government Website Open Information Announcement",
@@ -1848,6 +2001,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Huang Xiaowen"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/10.12_%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C%E6%88%91%E5%9C%8B%E5%8F%83%E5%8A%A0%E3%80%8E%E7%AC%AC19%E5%B1%86%E6%9D%AD%E5%B7%9E%E4%BA%9E%E6%B4%B2%E9%81%8B%E5%8B%95%E6%9C%83%E3%80%8F%E4%BB%A3%E8%A1%A8%E5%9C%98%E3%80%8D_-_53252691460_%28%E9%BB%83%E7%AD%B1%E9%9B%AF%29.jpg/500px-10.12_%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C%E6%88%91%E5%9C%8B%E5%8F%83%E5%8A%A0%E3%80%8E%E7%AC%AC19%E5%B1%86%E6%9D%AD%E5%B7%9E%E4%BA%9E%E6%B4%B2%E9%81%8B%E5%8B%95%E6%9C%83%E3%80%8F%E4%BB%A3%E8%A1%A8%E5%9C%98%E3%80%8D_-_53252691460_%28%E9%BB%83%E7%AD%B1%E9%9B%AF%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628498/gamebuddy-celebrity/080fd31559c2fe01336d2f3897a98dfa.jpg",
       source: "https://commons.wikimedia.org/wiki/File:10.12_%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C%E6%88%91%E5%9C%8B%E5%8F%83%E5%8A%A0%E3%80%8E%E7%AC%AC19%E5%B1%86%E6%9D%AD%E5%B7%9E%E4%BA%9E%E6%B4%B2%E9%81%8B%E5%8B%95%E6%9C%83%E3%80%8F%E4%BB%A3%E8%A1%A8%E5%9C%98%E3%80%8D_-_53252691460_(%E9%BB%83%E7%AD%B1%E9%9B%AF).jpg",
       author: "Taiwan Presidential Office",
       license: "CC BY 2.0",
@@ -1860,6 +2014,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["林志杰"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Beast_Lin_basketball.jpg/500px-Beast_Lin_basketball.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628498/gamebuddy-celebrity/d5647a009c09ba49289e1203bd1710ca.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Beast_Lin_basketball.jpg",
       author: "Paulou",
       license: "CC BY-SA 4.0",
@@ -1872,6 +2027,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["陈念琴"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Chen_Nien-chin_Rio2016.jpg/500px-Chen_Nien-chin_Rio2016.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628498/gamebuddy-celebrity/8e3b8120a133f8e2dfdd0d80a212863c.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Chen_Nien-chin_Rio2016.jpg",
       author: "Jonas de Carvalho from Rio de Janeiro, Brasil",
       license: "CC BY-SA 2.0",
@@ -1884,6 +2040,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Lin Shu-hao", "林书豪"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/2/2c/Jeremy_Lin_with_the_Knicks_and_reporters_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628498/gamebuddy-celebrity/f193e03d8cfa5d35472d007a7981d58c.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Jeremy_Lin_with_the_Knicks_and_reporters_(cropped).jpg",
       author: "nikk_la",
       license: "CC BY-SA 2.0",
@@ -1896,6 +2053,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Wang Guanhong", "王冠闳"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/2/2f/10.12_%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C%E6%88%91%E5%9C%8B%E5%8F%83%E5%8A%A0%E3%80%8E%E7%AC%AC19%E5%B1%86%E6%9D%AD%E5%B7%9E%E4%BA%9E%E6%B4%B2%E9%81%8B%E5%8B%95%E6%9C%83%E3%80%8F%E4%BB%A3%E8%A1%A8%E5%9C%98%E3%80%8D_-_53252486783_%28%E7%8E%8B%E5%86%A0%E9%96%8E%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628499/gamebuddy-celebrity/5d020b66232c0713f976ceb282e9fe5e.jpg",
       source: "https://commons.wikimedia.org/wiki/File:10.12_%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C%E6%88%91%E5%9C%8B%E5%8F%83%E5%8A%A0%E3%80%8E%E7%AC%AC19%E5%B1%86%E6%9D%AD%E5%B7%9E%E4%BA%9E%E6%B4%B2%E9%81%8B%E5%8B%95%E6%9C%83%E3%80%8F%E4%BB%A3%E8%A1%A8%E5%9C%98%E3%80%8D_-_53252486783_(%E7%8E%8B%E5%86%A0%E9%96%8E).jpg",
       author: "Taiwan Presidential Office",
       license: "CC BY 2.0",
@@ -1908,6 +2066,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Bi Shujin", "毕书尽"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/The_Singer_Bii.JPG/500px-The_Singer_Bii.JPG",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628499/gamebuddy-celebrity/0890e1e9f7e3c04b03dbe9e4b75b7c1c.jpg",
       source: "https://commons.wikimedia.org/wiki/File:The_Singer_Bii.JPG",
       author: "竹筍弟弟 (talk)",
       license: "CC BY-SA 4.0",
@@ -1920,6 +2079,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["吳克群", "吴克群", "Wu Kequn"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Kenji_Wu%40Taipei_New_Year%27s_Eve_Party_2011.JPG/500px-Kenji_Wu%40Taipei_New_Year%27s_Eve_Party_2011.JPG",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628499/gamebuddy-celebrity/ceba4be2dc1019081a4199c04dedfd90.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Kenji_Wu@Taipei_New_Year%27s_Eve_Party_2011.JPG",
       author: "Tksteven",
       license: "CC BY-SA 3.0",
@@ -1932,6 +2092,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Tseng Pei-tzu"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/20140822%E6%9B%BE%E6%B2%9B%E6%85%88%E6%BC%94%E5%94%B1%E6%9C%83.jpg/500px-20140822%E6%9B%BE%E6%B2%9B%E6%85%88%E6%BC%94%E5%94%B1%E6%9C%83.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628499/gamebuddy-celebrity/d48a31ea79ae9047c28b6c2befda9248.jpg",
       source: "https://commons.wikimedia.org/wiki/File:20140822%E6%9B%BE%E6%B2%9B%E6%85%88%E6%BC%94%E5%94%B1%E6%9C%83.jpg",
       author: "Chingyee kwan",
       license: "CC BY-SA 4.0",
@@ -1944,6 +2105,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["黄鸿升", "小鬼"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/f/fd/ETUDE_HOUSE~%E5%B0%8F%E9%AC%BC%E7%95%B6%E4%B8%80%E6%97%A5%E5%BA%97%E9%95%B7.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628499/gamebuddy-celebrity/f2a85c6f6d64b925752fe7a71771630a.jpg",
       source: "https://commons.wikimedia.org/wiki/File:ETUDE_HOUSE~%E5%B0%8F%E9%AC%BC%E7%95%B6%E4%B8%80%E6%97%A5%E5%BA%97%E9%95%B7.jpg",
       author: "Robin5201314tw",
       license: "CC BY-SA 2.0 tw",
@@ -1956,6 +2118,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["汪东城", "Wang Dongcheng"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/f/f4/JIROWANG.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628499/gamebuddy-celebrity/8626c69191a9e70de3c811c62561d340.jpg",
       source: "https://commons.wikimedia.org/wiki/File:JIROWANG.jpg",
       author: "Terrilam",
       license: "CC BY-SA 3.0",
@@ -1968,6 +2131,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["舒米恩魯碧", "Suming Rupi"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Suming_TheWall_2.jpg/500px-Suming_TheWall_2.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628500/gamebuddy-celebrity/b9d77c4fa6c3d4e7674f07f4095839c2.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Suming_TheWall_2.jpg",
       author: "square(tea)",
       license: "CC BY 2.0",
@@ -1980,6 +2144,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Chien Man-shu", "简嫚书"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Jian_Man-shu_in_2021.jpg/500px-Jian_Man-shu_in_2021.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628500/gamebuddy-celebrity/6bea11689080a950f8a597a3043e71a7.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Jian_Man-shu_in_2021.jpg",
       author: "臺中市政府新聞局",
       license: "Government Website Open Information Announcement",
@@ -1992,6 +2157,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Jiajia", "紀家盈", "纪家盈"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/JiJiaJia_20121230.JPG/500px-JiJiaJia_20121230.JPG",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628500/gamebuddy-celebrity/6116f50f91dc37b2fda7c63d7ca7ce54.jpg",
       source: "https://commons.wikimedia.org/wiki/File:JiJiaJia_20121230.JPG",
       author: "Latinboy",
       license: "CC BY-SA 3.0",
@@ -2004,6 +2170,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["周汤豪", "Nicholas Chou"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/%E5%91%A8%E6%B9%AF%E8%B1%AA.JPG/500px-%E5%91%A8%E6%B9%AF%E8%B1%AA.JPG",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628500/gamebuddy-celebrity/9c0cbe9b9fc90ae0200f0966156c5c40.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E5%91%A8%E6%B9%AF%E8%B1%AA.JPG",
       author: "onlymyself65536",
       license: "CC BY-SA 4.0",
@@ -2016,6 +2183,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Li An"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Ang_Lee_-_66%C3%A8me_Festival_de_Venise_%28Mostra%29.jpg/500px-Ang_Lee_-_66%C3%A8me_Festival_de_Venise_%28Mostra%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628500/gamebuddy-celebrity/61e551d23f3544ff26da257e708eec32.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Ang_Lee_-_66%C3%A8me_Festival_de_Venise_(Mostra).jpg",
       author: "nicolas genin",
       license: "CC BY-SA 2.0",
@@ -2028,6 +2196,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["杨德昌", "Yang Dechang"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/e/e2/%E7%AC%AC31%E5%B1%86%E9%87%91%E9%A6%AC%E3%80%8C%E6%9C%80%E4%BD%B3%E5%8E%9F%E8%91%97%E5%8A%87%E6%9C%AC%E7%8D%8E%E3%80%8D%E5%BE%97%E4%B8%BB%E6%A5%8A%E5%BE%B7%E6%98%8C.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628500/gamebuddy-celebrity/c29767ad6adacf9e038fa6604293a0f0.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E7%AC%AC31%E5%B1%86%E9%87%91%E9%A6%AC%E3%80%8C%E6%9C%80%E4%BD%B3%E5%8E%9F%E8%91%97%E5%8A%87%E6%9C%AC%E7%8D%8E%E3%80%8D%E5%BE%97%E4%B8%BB%E6%A5%8A%E5%BE%B7%E6%98%8C.jpg",
       author: "吳繼昌",
       license: "Public domain",
@@ -2040,6 +2209,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["侯孝贤", "Hou Xiaoxian", "Hou Hsiao-Hsien"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/b/be/%E4%BE%AF%E5%AD%9D%E8%B3%A2%E7%8D%B2%E7%AC%AC42%E5%B1%86%E9%87%91%E9%A6%AC%E3%80%8C%E5%B9%B4%E5%BA%A6%E6%9C%80%E4%BD%B3%E8%87%BA%E7%81%A3%E9%9B%BB%E5%BD%B1%E5%B7%A5%E4%BD%9C%E8%80%85%E7%8D%8E%E3%80%8D.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628501/gamebuddy-celebrity/37328d171d5e5ac6a36ceda72ed29f7f.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E4%BE%AF%E5%AD%9D%E8%B3%A2%E7%8D%B2%E7%AC%AC42%E5%B1%86%E9%87%91%E9%A6%AC%E3%80%8C%E5%B9%B4%E5%BA%A6%E6%9C%80%E4%BD%B3%E8%87%BA%E7%81%A3%E9%9B%BB%E5%BD%B1%E5%B7%A5%E4%BD%9C%E8%80%85%E7%8D%8E%E3%80%8D.jpg",
       author: "張皓安",
       license: "Public domain",
@@ -2052,6 +2222,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["魏德圣", "Wei Desheng"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Wei_Te-sheng_%28cropped%29.jpg/500px-Wei_Te-sheng_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628501/gamebuddy-celebrity/2b0d5c40fa223ee7cd85dd305979a8c9.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Wei_Te-sheng_(cropped).jpg",
       author: "P H",
       license: "CC BY 2.0",
@@ -2064,6 +2235,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Giddens", "柯景騰", "柯景腾", "Ke Jingteng"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/2008TIBE_Day3_Hall2_SigningStage_Giddens.jpg/500px-2008TIBE_Day3_Hall2_SigningStage_Giddens.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628501/gamebuddy-celebrity/7fcb95cb7753e95c1ba02646c13eed56.jpg",
       source: "https://commons.wikimedia.org/wiki/File:2008TIBE_Day3_Hall2_SigningStage_Giddens.jpg",
       author: "Rico Shen",
       license: "CC BY-SA 4.0",
@@ -2076,6 +2248,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["吴念真", "Wu Nianzhen"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Wu_Nien-jen_%28%E5%90%B3%E5%BF%B5%E7%9C%9F%29_%28cropped%29_%282%29.jpg/500px-Wu_Nien-jen_%28%E5%90%B3%E5%BF%B5%E7%9C%9F%29_%28cropped%29_%282%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628501/gamebuddy-celebrity/d8fe3741646cf7214e8f2fce5bac74d6.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Wu_Nien-jen_(%E5%90%B3%E5%BF%B5%E7%9C%9F)_(cropped)_(2).jpg",
       author: "總統府",
       license: "CC BY 2.0",
@@ -2088,6 +2261,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["陳文淇", "陈文淇", "Vicky Chen"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/NI_Hongjie%2C_WEN_Qi%2C_and_LIU_Xiaoyang_at_2026_Shanghai_International_Film_Festival_Closing_Ceremony_Red_Carpet_01_%28cropped%29.jpg/500px-NI_Hongjie%2C_WEN_Qi%2C_and_LIU_Xiaoyang_at_2026_Shanghai_International_Film_Festival_Closing_Ceremony_Red_Carpet_01_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628501/gamebuddy-celebrity/9d68dc65ad77f2a2579c630d36ddb50a.jpg",
       source: "https://commons.wikimedia.org/wiki/File:NI_Hongjie,_WEN_Qi,_and_LIU_Xiaoyang_at_2026_Shanghai_International_Film_Festival_Closing_Ceremony_Red_Carpet_01_(cropped).jpg",
       author: "Runawaymo",
       license: "CC BY-SA 4.0",
@@ -2100,6 +2274,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["龙劭华", "Long Shaohua"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/b/b2/20171028%E9%BE%8D%E5%8A%AD%E8%8F%AF.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628501/gamebuddy-celebrity/ff156ffde22dcd2ecee6e54d8be707a5.jpg",
       source: "https://commons.wikimedia.org/wiki/File:20171028%E9%BE%8D%E5%8A%AD%E8%8F%AF.jpg",
       author: "高雄市政府文化局",
       license: "Government Website Open Information Announcement",
@@ -2112,6 +2287,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["杨贵媚", "Yang Guimei", "Yang Kuei-mei"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/2/22/Yang_Kuei-mei_20200303.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628502/gamebuddy-celebrity/bd402e3bf7a0949de7987d0a7455bc32.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Yang_Kuei-mei_20200303.jpg",
       author: "PlayIN",
       license: "CC BY 3.0",
@@ -2124,6 +2300,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["张菲", "菲哥"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/7/72/Chang_Fei_of_Big_Brother%27s_Return_20030601.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628502/gamebuddy-celebrity/c7c7b3281fdf6e5ea4a903e3ddea9ca5.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Chang_Fei_of_Big_Brother%27s_Return_20030601.jpg",
       author: "Fusion art (cropped by Solomon203)",
       license: "Public domain",
@@ -2136,6 +2313,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["任贤齐", "小齊", "Richie Ren", "Ren Xianqi"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/%E4%BB%BB%E8%B4%A4%E9%BD%90_Richie_Jen_2022_1.jpg/500px-%E4%BB%BB%E8%B4%A4%E9%BD%90_Richie_Jen_2022_1.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628502/gamebuddy-celebrity/28979ab8e7fb904b61f70e74fa60a93e.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E4%BB%BB%E8%B4%A4%E9%BD%90_Richie_Jen_2022_1.jpg",
       author: "中國新聞網",
       license: "CC BY 3.0",
@@ -2148,6 +2326,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["谢金燕", "Xie Jinyan"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Jeannie_Hsieh_in_Taoyuan_Hakka_Sea_Music_20130809.jpg/500px-Jeannie_Hsieh_in_Taoyuan_Hakka_Sea_Music_20130809.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628502/gamebuddy-celebrity/511944803546c3417da9b53a5b97d139.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Jeannie_Hsieh_in_Taoyuan_Hakka_Sea_Music_20130809.jpg",
       author: "Knanda",
       license: "CC BY-SA 3.0",
@@ -2160,6 +2339,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["许玮甯", "Ann Hsu", "Xu Weining", "Hsu Wei-ning"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/%E8%A8%B1%E7%91%8B%E7%94%AF2026%E5%85%AC%E5%8F%B8%E5%BD%A2%E8%B1%A1%E7%85%A7_%28cropped%29.jpg/500px-%E8%A8%B1%E7%91%8B%E7%94%AF2026%E5%85%AC%E5%8F%B8%E5%BD%A2%E8%B1%A1%E7%85%A7_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628502/gamebuddy-celebrity/57bd3ded2d9cd4590fed129a5479ace7.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E8%A8%B1%E7%91%8B%E7%94%AF2026%E5%85%AC%E5%8F%B8%E5%BD%A2%E8%B1%A1%E7%85%A7_(cropped).jpg",
       author: "時間軸製作所",
       license: "CC BY-SA 4.0",
@@ -2172,6 +2352,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["徐佳莹", "LaLa", "Xu Jiaying"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/%E5%90%AC%E5%88%B0%E4%BA%86lala%E7%9A%84%E7%8E%B0%E5%9C%BA~_%282018_%E5%92%AA%E5%92%95%E9%9F%B3%E4%B9%90%E7%9B%9B%E5%85%B8_%E5%BE%90%E4%BD%B3%E8%8E%B9%29_%281%29.jpg/500px-%E5%90%AC%E5%88%B0%E4%BA%86lala%E7%9A%84%E7%8E%B0%E5%9C%BA~_%282018_%E5%92%AA%E5%92%95%E9%9F%B3%E4%B9%90%E7%9B%9B%E5%85%B8_%E5%BE%90%E4%BD%B3%E8%8E%B9%29_%281%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628502/gamebuddy-celebrity/94185edb24b24a124c6dfda1b70d15e3.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E5%90%AC%E5%88%B0%E4%BA%86lala%E7%9A%84%E7%8E%B0%E5%9C%BA~_(2018_%E5%92%AA%E5%92%95%E9%9F%B3%E4%B9%90%E7%9B%9B%E5%85%B8_%E5%BE%90%E4%BD%B3%E8%8E%B9)_(1).jpg",
       author: "GEM_Ady",
       license: "CC BY 2.5",
@@ -2184,6 +2365,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["张宇", "Zhang Yu"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Phil_Chang_2009.jpg/500px-Phil_Chang_2009.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628504/gamebuddy-celebrity/8a009edd6812878d4f19c6772d82c82e.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Phil_Chang_2009.jpg",
       author: "hootooson",
       license: "CC BY-SA 2.0",
@@ -2196,6 +2378,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["陶吉吉", "David Zee Tao"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/%E9%99%B6%E5%96%86_%E5%86%8D%E4%BB%B6%E4%BD%A0%E5%A5%BD%E5%97%8E_%E6%96%B0%E6%AD%8C%E7%99%BC%E8%A1%A8%E6%9C%83.JPG/500px-%E9%99%B6%E5%96%86_%E5%86%8D%E4%BB%B6%E4%BD%A0%E5%A5%BD%E5%97%8E_%E6%96%B0%E6%AD%8C%E7%99%BC%E8%A1%A8%E6%9C%83.JPG",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628504/gamebuddy-celebrity/b6ad5bc0473620b62dcaf6e653ed3b27.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E9%99%B6%E5%96%86_%E5%86%8D%E4%BB%B6%E4%BD%A0%E5%A5%BD%E5%97%8E_%E6%96%B0%E6%AD%8C%E7%99%BC%E8%A1%A8%E6%9C%83.JPG",
       author: "LiZuTsai",
       license: "CC BY-SA 3.0",
@@ -2208,6 +2391,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["庾澄庆", "哈林", "Yu Chengqing"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Harlem_Yu_20140319.jpg/500px-Harlem_Yu_20140319.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628504/gamebuddy-celebrity/d047c8a19ff4ec35ab108c0f577610d2.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Harlem_Yu_20140319.jpg",
       author: "Gene Wang",
       license: "CC BY 2.0",
@@ -2220,6 +2404,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["张信哲", "阿哲", "Zhang Xinzhe", "Jeff Chang (singer)"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/4/45/%E8%94%A1%E8%80%81%E5%B8%88%E7%9C%9F%E5%B9%BD%E9%BB%98_%E9%98%BF%E5%93%B2live%E7%9C%9F%E5%A5%BD%E5%90%AC_%E7%87%95%E5%A7%BF%E6%83%8A%E5%96%9C%E5%94%B1%E4%BA%86%E6%88%91%E4%B9%9F%E5%BE%88%E6%83%B3%E4%BB%96_%E8%80%B3%E6%9C%B5%E5%BE%88%E6%BB%A1%E8%B6%B3%E7%9A%84%E4%B8%80%E5%9C%BA%E6%8B%BC%E7%9B%98%E6%BC%94%E5%94%B1%E4%BC%9A_%E5%BC%A0%E4%BF%A1%E5%93%B2.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628504/gamebuddy-celebrity/b773de99b71e5268744620676965825b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E8%94%A1%E8%80%81%E5%B8%88%E7%9C%9F%E5%B9%BD%E9%BB%98_%E9%98%BF%E5%93%B2live%E7%9C%9F%E5%A5%BD%E5%90%AC_%E7%87%95%E5%A7%BF%E6%83%8A%E5%96%9C%E5%94%B1%E4%BA%86%E6%88%91%E4%B9%9F%E5%BE%88%E6%83%B3%E4%BB%96_%E8%80%B3%E6%9C%B5%E5%BE%88%E6%BB%A1%E8%B6%B3%E7%9A%84%E4%B8%80%E5%9C%BA%E6%8B%BC%E7%9B%98%E6%BC%94%E5%94%B1%E4%BC%9A_%E5%BC%A0%E4%BF%A1%E5%93%B2.jpg",
       author: "GEM_Ady (GEM_brilliant)",
       license: "CC BY 2.5",
@@ -2232,6 +2417,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Eddie", "Peng Yuyan"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Eddie_Peng_%28%E5%BD%AD%E4%BA%8E%E6%99%8F%29_-_Exclusive_Interview_with_am730_in_January_2024.png/500px-Eddie_Peng_%28%E5%BD%AD%E4%BA%8E%E6%99%8F%29_-_Exclusive_Interview_with_am730_in_January_2024.png",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628504/gamebuddy-celebrity/99c092713c79e6f3eea619371513825e.png",
       source: "https://commons.wikimedia.org/wiki/File:Eddie_Peng_(%E5%BD%AD%E4%BA%8E%E6%99%8F)_-_Exclusive_Interview_with_am730_in_January_2024.png",
       author: "am730",
       license: "CC BY 3.0",
@@ -2244,6 +2430,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["郭采洁", "Guo Caijie"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/9/93/Amber_Kuo_%28%E9%83%AD%E9%87%87%E6%BD%94%2C_cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628504/gamebuddy-celebrity/943835317dffaa7d23088fcaf09e81e9.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Amber_Kuo_(%E9%83%AD%E9%87%87%E6%BD%94,_cropped).jpg",
       author: "Frédérique Macaron",
       license: "Public domain",
@@ -2256,6 +2443,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["仔仔", "Zhou Yumin"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/%E5%91%A8%E6%B8%9D%E6%B0%91.jpg/500px-%E5%91%A8%E6%B8%9D%E6%B0%91.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628505/gamebuddy-celebrity/46bfd192bc5f051068a7fe08ee53561b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E5%91%A8%E6%B8%9D%E6%B0%91.jpg",
       author: "臺中市政府新聞局",
       license: "Government Website Open Information Announcement",
@@ -2268,6 +2456,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["吴奇隆", "Wu Qilong"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/b/b6/Nicky_Wu_with_Canon_camera_on_the_streets_of_Paris_20120207.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628505/gamebuddy-celebrity/fe7205221999b19faa48f574734e4135.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Nicky_Wu_with_Canon_camera_on_the_streets_of_Paris_20120207.jpg",
       author: "LuvElaine",
       license: "CC BY 2.0",
@@ -2280,6 +2469,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Wang Jing"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/f/f1/%E7%8E%8B%E6%B7%A8_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628505/gamebuddy-celebrity/7ac6096e3c41f4323ab5a5314e3c5998.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E6%B7%A8_(cropped).jpg",
       author: "高雄市政府新聞局",
       license: "Government Website Open Information Announcement",
@@ -2292,6 +2482,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["齐豫", "Qi Yu"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Chyiyu_%28cropped%29.jpg/500px-Chyiyu_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628505/gamebuddy-celebrity/983ec402be7c9960fe427ffda8768a77.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Chyiyu_(cropped).jpg",
       author: "Hweimeng",
       license: "CC BY-SA 4.0",
@@ -2304,6 +2495,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Peng Jiahui"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/%E4%B8%8A%E6%B5%B7_%E5%92%AA%E5%92%95%E9%A2%81%E5%A5%96%E7%A4%BC%E7%BA%A2%E6%AF%AF_%285%29.jpg/500px-%E4%B8%8A%E6%B5%B7_%E5%92%AA%E5%92%95%E9%A2%81%E5%A5%96%E7%A4%BC%E7%BA%A2%E6%AF%AF_%285%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628505/gamebuddy-celebrity/5eac09b13115fe77bccd446e9ffabf38.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E4%B8%8A%E6%B5%B7_%E5%92%AA%E5%92%95%E9%A2%81%E5%A5%96%E7%A4%BC%E7%BA%A2%E6%AF%AF_(5).jpg",
       author: "GEM_Ady (GEM_brilliant)",
       license: "CC BY 2.5",
@@ -2316,6 +2508,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["陈庭妮", "Chen Tingni"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/%E9%99%B3%E5%BA%AD%E5%A6%AE.jpg/500px-%E9%99%B3%E5%BA%AD%E5%A6%AE.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628505/gamebuddy-celebrity/de68d015fa11b5d4c5f63852ed2fccd0.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E5%BA%AD%E5%A6%AE.jpg",
       author: "Goston",
       license: "CC BY-SA 2.0",
@@ -2328,6 +2521,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["韦礼安", "Wei Li-an", "Wei Li An"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/0/02/William_Wei_Elle_Taiwan_2020_%282%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628506/gamebuddy-celebrity/164b25b85ab2127d9bfc5f4158930f8d.jpg",
       source: "https://commons.wikimedia.org/wiki/File:William_Wei_Elle_Taiwan_2020_(2).jpg",
       author: "Elle Taiwan",
       license: "CC BY 3.0",
@@ -2340,6 +2534,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["娃娃", "Wei Ruxuan"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Waa.jpg/500px-Waa.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628506/gamebuddy-celebrity/a1934202fd1777370b9c35f3c6fa713b.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Waa.jpg",
       author: "Hacker chou",
       license: "Public domain",
@@ -2352,6 +2547,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["欧阳娜娜", "Nana Ouyang"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Nana_Ouyang_%2828524187571%29_%28cropped%29.jpg/500px-Nana_Ouyang_%2828524187571%29_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628506/gamebuddy-celebrity/dcba05c2269723aea0de64809e636307.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Nana_Ouyang_(28524187571)_(cropped).jpg",
       author: "Eva Rinaldi from Abbotsford, Australia",
       license: "CC BY-SA 2.0",
@@ -2364,6 +2560,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["湯毓綺", "汤毓绮", "Tang Yuqi"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/9m88_2019%E5%A4%A7%E6%B8%AF%E9%96%8B%E5%94%B1_resized.jpg/500px-9m88_2019%E5%A4%A7%E6%B8%AF%E9%96%8B%E5%94%B1_resized.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628506/gamebuddy-celebrity/de309501281b025ae3a5ed52db5cc269.jpg",
       source: "https://commons.wikimedia.org/wiki/File:9m88_2019%E5%A4%A7%E6%B8%AF%E9%96%8B%E5%94%B1_resized.jpg",
       author: "Ken26729264",
       license: "CC BY-SA 4.0",
@@ -2376,6 +2573,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Judy", "ジュディオング"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/c/c3/Judy_ongg_2014.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628506/gamebuddy-celebrity/09f4c5773c6e84ab30e9f387089c532d.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Judy_ongg_2014.jpg",
       author: "h5712180000 (Flickr)",
       license: "CC BY-SA 2.0",
@@ -2388,6 +2586,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["张榕容", "Zhang Rongrong"],
     photo: {
       url: "https://upload.wikimedia.org/wikipedia/commons/4/46/Sandrine_Pinna.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628507/gamebuddy-celebrity/545116e9725ddfe527ab50e34489a0ce.jpg",
       source: "https://commons.wikimedia.org/wiki/File:Sandrine_Pinna.jpg",
       author: "刺耳的揚聲機",
       license: "CC BY-SA 2.0",
@@ -2400,6 +2599,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["Sui Tang"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/%E9%9A%8B%E6%A3%A02009-2.JPG/500px-%E9%9A%8B%E6%A3%A02009-2.JPG",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628508/gamebuddy-celebrity/1f6f9c21e028c71cf421089ef7870d9a.jpg",
       source: "https://commons.wikimedia.org/wiki/File:%E9%9A%8B%E6%A3%A02009-2.JPG",
       author: "Hardworking",
       license: "CC BY-SA 2.0",
@@ -2412,6 +2612,7 @@ export const TAIWANESE_CELEBRITY_QUESTIONS: CelebrityQuestion[] = [
     aliases: ["街巷"],
     photo: {
       url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/J.Sheon_ELLE_Taiwan_2020_%28cropped%29.jpg/500px-J.Sheon_ELLE_Taiwan_2020_%28cropped%29.jpg",
+      imageUrl: "https://res.cloudinary.com/g5llzp4x/image/upload/v1796628508/gamebuddy-celebrity/09656f3cd362243f27ef37982fd550d7.jpg",
       source: "https://commons.wikimedia.org/wiki/File:J.Sheon_ELLE_Taiwan_2020_(cropped).jpg",
       author: "ELLE TAIWAN",
       license: "CC BY 3.0",

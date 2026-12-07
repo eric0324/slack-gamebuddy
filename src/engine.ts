@@ -137,7 +137,7 @@ export type GameEvent =
   | { type: 'dm'; to: string; text: string }
   | { type: 'wolfChat'; wolves: string[]; text: string }
   | { type: 'lobby'; host: string; players: string[]; open: boolean; title?: string } // title 沒寫就是狼人殺
-  | { type: 'prompt'; kind: string; audience: 'channel' | 'wolves' | 'user' | 'ephemeral'; user?: string; text: string; options: Option[]; perRow?: number; ref?: string; images?: { url: string; title: string }[]; celebrityPhoto?: { wikidataId: string; title: string; opensRound?: number }; replace?: boolean } // ref：同一個 ref 更新同一則訊息
+  | { type: 'prompt'; kind: string; audience: 'channel' | 'wolves' | 'user' | 'ephemeral'; user?: string; text: string; options: Option[]; perRow?: number; ref?: string; images?: { url: string; title: string }[]; celebrityPhoto?: { url: string; title: string; opensRound?: number }; replace?: boolean } // ref：同一個 ref 更新同一則訊息
   | { type: 'modal'; to: string; kind: string; title: string; label: string; context?: string; fields?: string[] } // 按鈕開的 Slack 視窗，送出後變成遊戲 action；fields 是多個輸入欄的標籤
   | { type: 'startTimer'; id: number; ms: number }
   | { type: 'gameRecord'; winner: 'good' | 'wolves'; players: { id: string; role: Role }[] }

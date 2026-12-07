@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyCelebrity, type CelebrityAction, type CelebrityState } from '../src/celebrity.js';
 import { CELEBRITY_QUESTIONS, TAIWANESE_CELEBRITY_QUESTIONS } from '../src/celebrityQuestions.js';
+import { isCelebrityPhotoUrl } from '../src/celebrityPhoto.js';
 
 const rng = () => 0.99999;
 
@@ -15,18 +16,20 @@ const publishQuestion = (state: CelebrityState) => applyCelebrity(state, { type:
 const timeout = (state: CelebrityState) => applyCelebrity(state, { type: 'timeout', id: state.timers.phase! }, rng);
 
 describe('看圖猜名人', () => {
-  it('200 位名人中有 120 位台灣名人，每張照片有 Commons 圖片網址、作者、來源和授權', () => {
+  it('200 位名人中有 120 位台灣名人，每題有匿名題圖網址與 Commons 署名', () => {
     expect(CELEBRITY_QUESTIONS).toHaveLength(200);
     expect(TAIWANESE_CELEBRITY_QUESTIONS).toHaveLength(120);
     expect(CELEBRITY_QUESTIONS).toEqual(expect.arrayContaining(TAIWANESE_CELEBRITY_QUESTIONS));
     expect(new Set(CELEBRITY_QUESTIONS.map((q) => q.wikidataId)).size).toBe(200);
     expect(new Set(CELEBRITY_QUESTIONS.map((q) => q.photo.url)).size).toBe(200);
+    expect(new Set(CELEBRITY_QUESTIONS.map((q) => q.photo.imageUrl)).size).toBe(200);
     for (const { wikidataId, name, aliases, photo } of CELEBRITY_QUESTIONS) {
       expect(wikidataId).toMatch(/^Q\d+$/);
       expect(name.en).toBeTruthy();
       expect(name['zh-TW']).toBeTruthy();
       expect([name.en, name['zh-TW'], ...aliases].join(' ')).not.toMatch(/[·‧・]/);
       expect(new URL(photo.url).hostname).toMatch(/^(thumb|upload)\.wikimedia\.org$/);
+      expect(isCelebrityPhotoUrl(photo.imageUrl)).toBe(true);
       expect(photo.source).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
       expect(photo.author).toBeTruthy();
       expect(photo.license).toBeTruthy();

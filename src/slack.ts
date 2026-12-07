@@ -46,7 +46,6 @@ export interface HostOptions {
   crew?: CrewStore; // 星際探險隊的頻道戰役進度
   langs?: LangStore; // 頻道語系；沒給就用記憶體 (測試用)
   checkImage?: (url: string) => Promise<boolean>; // 投稿梗圖時確認網址是圖片
-  celebrityPhotoUrls?: ReadonlyMap<string, string>;
   celebrityQuestionChat?: Pick<SlackClient['chat'], 'postMessage' | 'update'>;
 }
 
@@ -226,7 +225,6 @@ export class GameHost {
   private crew?: CrewStore;
   private langs: LangStore;
   private checkImage: (url: string) => Promise<boolean>;
-  private celebrityPhotoUrls: ReadonlyMap<string, string>;
   private celebrityQuestionChat: NonNullable<HostOptions['celebrityQuestionChat']>;
   private setTimer: (fn: () => void, ms: number) => void;
   private respond: (url: string, payload: object) => Promise<void>;
@@ -242,7 +240,6 @@ export class GameHost {
     this.crew = opts.crew;
     this.langs = opts.langs ?? new LangStore(':memory:');
     this.checkImage = opts.checkImage ?? checkImage;
-    this.celebrityPhotoUrls = opts.celebrityPhotoUrls ?? new Map();
     this.celebrityQuestionChat = opts.celebrityQuestionChat ?? client.chat;
     this.setTimer = opts.setTimer ?? ((fn, ms) => void setTimeout(fn, ms));
     this.respond = opts.respond ?? postJson;
@@ -568,13 +565,9 @@ export class GameHost {
     ref: string,
     text: string,
     blocks: unknown[],
-    hasPhoto: boolean,
   ): Promise<void> {
     const state = this.state('celebrity', channel);
     if (state?.phase !== 'preparing' || state.roundId !== roundId) return;
-    const failed: CelebrityAction = { type: 'questionFailed', roundId };
-    if (!hasPhoto) return this.dispatchGame('celebrity', channel, failed);
-
     let ts: string;
     try {
       const result = await this.celebrityQuestionChat.postMessage({
@@ -586,6 +579,7 @@ export class GameHost {
       ts = result.ts;
     } catch (err) {
       console.error('[celebrity] Question post failed', err);
+      const failed: CelebrityAction = { type: 'questionFailed', roundId };
       return this.dispatchGame('celebrity', channel, failed);
     }
 
@@ -640,15 +634,14 @@ export class GameHost {
         const rows = Array.from({ length: Math.ceil(elements.length / size) }, (_, r) => elements.slice(r * size, r * size + size));
         const actions = rows.map((row) => ({ type: 'actions', elements: row }));
         const photo = e.celebrityPhoto;
-        const imageUrl = photo && this.celebrityPhotoUrls.get(photo.wikidataId);
         const images = [
           ...(e.images ?? []).map((img) => ({ type: 'image', image_url: img.url, alt_text: img.title, title: { type: 'plain_text', text: img.title } })),
-          ...(photo && imageUrl ? [{ type: 'image', image_url: imageUrl, alt_text: photo.title }] : []),
+          ...(photo ? [{ type: 'image', image_url: photo.url, alt_text: photo.title }] : []),
         ];
         const text = e.text;
         const blocks = [{ type: 'section', text: { type: 'mrkdwn', text } }, ...images, ...actions];
         if (photo?.opensRound !== undefined && e.ref) {
-          return this.postCelebrityQuestion(channel, photo.opensRound, e.ref, text, blocks, Boolean(imageUrl));
+          return this.postCelebrityQuestion(channel, photo.opensRound, e.ref, text, blocks);
         }
         const fallback = [text, ...(e.images ?? []).map((img) => `${img.title}. ${img.url}`)].join('\n');
         const withImages = async (send: (text: string, blocks: unknown[]) => Promise<any>) => {

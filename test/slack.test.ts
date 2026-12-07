@@ -2720,24 +2720,23 @@ describe('game-commands: 口算擂台', () => {
 });
 
 describe('Slack：看圖猜名人', () => {
-  const photoUrls = new Map(CELEBRITY_QUESTIONS.map(({ wikidataId }, index) => [
-    wikidataId, `https://res.cloudinary.com/demo/image/upload/v1/gamebuddy-celebrity/${(index + 1).toString(16).padStart(32, '0')}.jpg`,
-  ]));
-  const firstPhoto = photoUrls.get(CELEBRITY_QUESTIONS[0].wikidataId)!;
+  const firstPhoto = CELEBRITY_QUESTIONS[0].photo.imageUrl;
 
-  function photoGame({ stats, failure }: { stats?: StatsStore; failure?: 'missing' | 'display' } = {}) {
-    const { client, calls } = fakeClient({ badImage: failure === 'display' ? firstPhoto : undefined });
+  function photoGame({ stats, failure }: { stats?: StatsStore; failure?: 'rejected' | 'unconfirmed' } = {}) {
+    const { client, calls } = fakeClient({ badImage: failure === 'rejected' ? firstPhoto : undefined });
     const setTimer = vi.fn();
     const host = new GameHost(client, {
       rng: () => 0.99999,
       stats,
       setTimer,
-      celebrityPhotoUrls: failure === 'missing' ? undefined : photoUrls,
+      celebrityQuestionChat: failure === 'unconfirmed'
+        ? { ...client.chat, postMessage: async () => ({ ok: true }) }
+        : undefined,
     });
     return { host, calls, setTimer };
   }
 
-  it.each(['missing', 'display'] as const)('照片在 %s 階段失敗時，維持作答關閉並讓房主取消', async (failure) => {
+  it.each(['rejected', 'unconfirmed'] as const)('Slack 貼文失敗 %s 時，維持作答關閉並讓房主取消', async (failure) => {
     const first = CELEBRITY_QUESTIONS[0];
     const { host, calls, setTimer } = photoGame({ failure });
     await host.game('C1', 'U1', 'alice', 'celebrity new');
@@ -2767,7 +2766,6 @@ describe('Slack：看圖猜名人', () => {
     const timers: number[] = [];
     const host = new GameHost(client, {
       rng: () => 0.99999,
-      celebrityPhotoUrls: photoUrls,
       celebrityQuestionChat: { ...client.chat, postMessage },
       setTimer: (_, ms) => void timers.push(ms),
     });

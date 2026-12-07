@@ -60,7 +60,7 @@ function questionBoard(s: CelebrityState, text: string, open: boolean): GameEven
   return {
     type: 'prompt', kind: 'celebrity', audience: 'channel', ref: `celebrity:${s.roundId}`, text,
     celebrityPhoto: {
-      wikidataId: questionOf(s).wikidataId,
+      url: questionOf(s).photo.imageUrl,
       title: tx(s.lang, 'photo'),
       ...(open ? { opensRound: s.roundId } : {}),
     },

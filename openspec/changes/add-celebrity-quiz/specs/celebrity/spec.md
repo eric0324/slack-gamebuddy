@@ -45,7 +45,7 @@
 
 ### Requirement: 題目來源與圖片網址
 
-題庫 SHALL 保留各題的 Wikidata 項目 ID、Wikimedia Commons 檔案來源和授權資料。題圖 SHALL 清理姓名相關中繼資料後預先發布到 Cloudinary。Bot SHALL 讀取部署端的題圖對照表，使用匿名 HTTPS 網址在 Slack 顯示照片。不同頻道與對局 SHALL 重用同一題的圖片網址。
+題庫 SHALL 保留各題的 Wikidata 項目 ID、Wikimedia Commons 檔案來源、授權資料和 Cloudinary 題圖網址。題圖 SHALL 清理姓名相關中繼資料後預先發布到 Cloudinary。Bot SHALL 使用該題的匿名 HTTPS 網址在 Slack 顯示照片。不同頻道與對局 SHALL 重用同一題的圖片網址。
 
 #### Scenario: 仍在作答時查看照片
 
@@ -59,7 +59,7 @@
 
 #### Scenario: Slack 貼題失敗
 
-- **WHEN** 缺少題圖網址或 Slack 貼題失敗
+- **WHEN** Slack 貼題失敗
 - **THEN** 頻道收到照片暫時無法顯示的提示，該題維持關閉作答與計時，房主仍可取消對局
 
 #### Scenario: 等待貼題時取消

@@ -6,6 +6,13 @@ const JPEG_TABLE_MARKERS = new Set([0xc4, 0xcc, 0xdb, 0xdc, 0xdd]);
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const PNG_TEXT_CHUNKS = new Set(['tEXt', 'zTXt', 'iTXt', 'eXIf']);
 
+export const CELEBRITY_CLOUDINARY_FOLDER = 'gamebuddy-celebrity';
+
+export function isCelebrityPhotoUrl(value: unknown): value is string {
+  return typeof value === 'string'
+    && /^https:\/\/res\.cloudinary\.com\/[a-z0-9_-]+\/image\/upload\/v\d+\/gamebuddy-celebrity\/[a-f0-9]{32}\.(?:jpe?g|png)$/.test(value);
+}
+
 // 掃描資料中的 FF00 是像素資料，FFD0 到 FFD7 是重新起始標記。
 function nextJpegMarker(bytes: Buffer, offset: number): number {
   while (offset < bytes.length) {

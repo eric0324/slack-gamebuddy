@@ -7,7 +7,6 @@ import { StatsStore } from './stats.js';
 import { MemeStore } from './memeStore.js';
 import { CrewStore } from './crewStore.js';
 import { LangStore, parseDefaultLang } from './langStore.js';
-import { DEFAULT_CELEBRITY_PHOTO_MANIFEST, readCelebrityPhotoUrls } from './celebrityPhotoUrls.js';
 
 const { SLACK_BOT_TOKEN, SLACK_APP_TOKEN } = process.env;
 if (!SLACK_BOT_TOKEN || !SLACK_APP_TOKEN) {
@@ -18,12 +17,6 @@ if (!SLACK_BOT_TOKEN || !SLACK_APP_TOKEN) {
 const app = new App({ token: SLACK_BOT_TOKEN, appToken: SLACK_APP_TOKEN, socketMode: true });
 const statsFile = process.env.STATS_DB ?? 'data/stats.db';
 mkdirSync(dirname(statsFile), { recursive: true });
-const celebrityPhotoUrls = await readCelebrityPhotoUrls(
-  process.env.CELEBRITY_PHOTO_MANIFEST ?? DEFAULT_CELEBRITY_PHOTO_MANIFEST,
-).catch((error: Error) => {
-  console.warn('[celebrity] Photo manifest unavailable', error.message);
-  return undefined;
-});
 const questionClient = new webApi.WebClient(SLACK_BOT_TOKEN, {
   timeout: 8_000,
   retryConfig: { retries: 0 },
@@ -34,7 +27,6 @@ const host = new GameHost(app.client, {
   memes: new MemeStore(statsFile),
   crew: new CrewStore(statsFile),
   langs: new LangStore(statsFile, parseDefaultLang(process.env.DEFAULT_LANG)), // 放最後，才能讀其他資料表的遊戲紀錄
-  celebrityPhotoUrls,
   celebrityQuestionChat: questionClient.chat,
 });
 
