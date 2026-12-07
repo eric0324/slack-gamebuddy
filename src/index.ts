@@ -7,6 +7,7 @@ import { StatsStore } from './stats.js';
 import { MemeStore } from './memeStore.js';
 import { CrewStore } from './crewStore.js';
 import { LangStore, parseDefaultLang } from './langStore.js';
+import { DEFAULT_CELEBRITY_PHOTO_MANIFEST, readCelebrityPhotoUrls } from './celebrityPhotoUrls.js';
 
 const { SLACK_BOT_TOKEN, SLACK_APP_TOKEN } = process.env;
 if (!SLACK_BOT_TOKEN || !SLACK_APP_TOKEN) {
@@ -17,22 +18,24 @@ if (!SLACK_BOT_TOKEN || !SLACK_APP_TOKEN) {
 const app = new App({ token: SLACK_BOT_TOKEN, appToken: SLACK_APP_TOKEN, socketMode: true });
 const statsFile = process.env.STATS_DB ?? 'data/stats.db';
 mkdirSync(dirname(statsFile), { recursive: true });
+const celebrityPhotoUrls = await readCelebrityPhotoUrls(
+  process.env.CELEBRITY_PHOTO_MANIFEST ?? DEFAULT_CELEBRITY_PHOTO_MANIFEST,
+).catch((error: Error) => {
+  console.warn('[celebrity] Photo manifest unavailable', error.message);
+  return undefined;
+});
+const questionClient = new webApi.WebClient(SLACK_BOT_TOKEN, {
+  timeout: 8_000,
+  retryConfig: { retries: 0 },
+  rejectRateLimitedCalls: true,
+});
 const host = new GameHost(app.client, {
   stats: new StatsStore(statsFile),
   memes: new MemeStore(statsFile),
   crew: new CrewStore(statsFile),
   langs: new LangStore(statsFile, parseDefaultLang(process.env.DEFAULT_LANG)), // 放最後，才能讀其他資料表的遊戲紀錄
-  uploadQuizPhoto: async (photo) => {
-    // 上傳 URL、傳送檔案和完成上傳共用八秒期限。
-    const signal = AbortSignal.timeout(8_000);
-    const uploadClient = new webApi.WebClient(SLACK_BOT_TOKEN, {
-      fetch: (url, init) => fetch(url, { ...init, signal }),
-      retryConfig: { retries: 0 },
-      rejectRateLimitedCalls: true,
-    });
-    const result = await uploadClient.filesUploadV2(photo);
-    return result.files[0]?.files?.[0]?.id;
-  },
+  celebrityPhotoUrls,
+  celebrityQuestionChat: questionClient.chat,
 });
 
 app.command('/werewolf', async ({ command, ack }) => {

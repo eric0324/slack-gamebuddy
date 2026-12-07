@@ -7,9 +7,11 @@ const rng = () => 0.99999;
 function multiplayer() {
   const { state: lobby } = applyCelebrity(undefined, { type: 'new', user: 'U1', channel: 'C1' }, rng);
   const { state: joined } = applyCelebrity(lobby, { type: 'join', user: 'U2' }, rng);
-  return applyCelebrity(joined, { type: 'start', user: 'U1' }, rng).state;
+  const { state: preparing } = applyCelebrity(joined, { type: 'start', user: 'U1' }, rng);
+  return publishQuestion(preparing).state;
 }
 
+const publishQuestion = (state: CelebrityState) => applyCelebrity(state, { type: 'questionPublished', roundId: state.roundId }, rng);
 const timeout = (state: CelebrityState) => applyCelebrity(state, { type: 'timeout', id: state.timers.phase! }, rng);
 
 describe('看圖猜名人', () => {
@@ -79,8 +81,8 @@ describe('看圖猜名人', () => {
     let lastReveal = reveal.state;
     for (let round = 2; round <= 10; round++) {
       const nextQuestion = timeout(lastReveal);
-      expect(nextQuestion.state).toMatchObject({ phase: 'question', round });
-      lastReveal = timeout(nextQuestion.state).state;
+      expect(nextQuestion.state).toMatchObject({ phase: 'preparing', round });
+      lastReveal = timeout(publishQuestion(nextQuestion.state).state).state;
     }
     const end = timeout(lastReveal);
     expect(end.state.phase).toBe('ended');
@@ -120,7 +122,10 @@ describe('看圖猜名人', () => {
 
     const seen = new Set<number>();
     for (let round = 1; round <= 10; round++) {
-      expect(state).toMatchObject({ phase: 'question', round });
+      expect(state).toMatchObject({ phase: 'preparing', round, timers: {} });
+      const published = act({ type: 'questionPublished', roundId: state!.roundId });
+      expect(published.events).toContainEqual(expect.objectContaining({ type: 'startTimer', ms: 25_000 }));
+      expect(published.state.phase).toBe('question');
       seen.add(state!.questions[round - 1]);
       const result = timeout();
       expect(result.state.phase).toBe('reveal');

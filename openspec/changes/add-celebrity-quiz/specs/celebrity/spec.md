@@ -45,17 +45,27 @@
 
 ### Requirement: 題目來源與圖片網址
 
-題庫 SHALL 保留各題的 Wikidata 項目 ID、Wikimedia Commons 檔案來源和授權資料。出題時 bot SHALL 從題庫中的網址下載照片，以不含姓名的檔名上傳至 Slack，並以 Slack 檔案 ID 顯示圖片。
+題庫 SHALL 保留各題的 Wikidata 項目 ID、Wikimedia Commons 檔案來源和授權資料。題圖 SHALL 清理姓名相關中繼資料後預先發布到 Cloudinary。Bot SHALL 讀取部署端的題圖對照表，使用匿名 HTTPS 網址在 Slack 顯示照片。不同頻道與對局 SHALL 重用同一題的圖片網址。
 
 #### Scenario: 仍在作答時查看照片
 
 - **WHEN** 玩家開啟題目的照片
-- **THEN** Slack 顯示以通用檔名上傳的檔案，Wikimedia Commons 檔案頁等來源資料於揭曉時顯示
+- **THEN** 題目顯示匿名圖片網址與通用照片說明，Wikimedia Commons 檔案頁等來源資料於揭曉時顯示
 
-#### Scenario: Slack 無法顯示照片
+#### Scenario: 等待 Slack 貼出題目
 
-- **WHEN** 照片下載、上傳或顯示失敗
-- **THEN** 頻道收到照片暫時無法顯示的提示，揭曉時才附上原始照片的來源
+- **WHEN** 玩家在 Slack 確認貼出題目之前作答
+- **THEN** 系統在同一頻道立即私下回覆題目準備中，並於同一回合的貼文成功後才啟動 25 秒計時
+
+#### Scenario: Slack 貼題失敗
+
+- **WHEN** 缺少題圖網址或 Slack 貼題失敗
+- **THEN** 頻道收到照片暫時無法顯示的提示，該題維持關閉作答與計時，房主仍可取消對局
+
+#### Scenario: 等待貼題時取消
+
+- **WHEN** 房主在 Slack 確認貼出題目之前取消
+- **THEN** 系統結束對局，若 Slack 稍後才回傳舊貼文，系統關閉該則訊息的作答按鈕
 
 ### Requirement: 取消對局
 

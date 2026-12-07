@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "tsx --env-file-if-exists=.env src/index.ts",
+    "publish:celebrity": "tsx --env-file-if-exists=.env scripts/publishCelebrityPhotos.ts",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },

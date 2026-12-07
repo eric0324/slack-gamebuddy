@@ -10,6 +10,15 @@ function segment(marker: number, payload: Buffer): Buffer {
 }
 
 describe('看圖猜名人題圖', () => {
+  it('移除 PNG 中繼資料裡的題目姓名', async () => {
+    const input = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAAEnRFWHRUaXRsZQBUYXlsb3IgU3dpZnT3Np6LAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC', 'base64');
+    const photo = await downloadCelebrityPhoto(url, async () => new Response(new Uint8Array(input)));
+
+    expect(input.toString()).toContain('Taylor Swift');
+    expect(photo.file.toString()).not.toContain('Taylor Swift');
+    expect(photo.filename).toBe('quiz-photo.png');
+  });
+
   it('保留多段 JPEG 掃描和色彩資料，清除各段的附加資料、縮圖及 EOI 後的內容', async () => {
     const soi = Buffer.from([0xff, 0xd8]);
     const eoi = Buffer.from([0xff, 0xd9]);

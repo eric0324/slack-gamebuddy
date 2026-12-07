@@ -37,7 +37,7 @@ function fakeClient(opts: { viewsFail?: boolean; badImage?: string } = {}) {
     calls.push({ method, args });
     return result(args);
   };
-  const rejectsImage = (blocks: any[]) => opts.badImage && blocks.some((b) => b.image_url === opts.badImage || b.slack_file?.id === opts.badImage);
+  const rejectsImage = (blocks: any[]) => opts.badImage && blocks.some((b) => b.image_url === opts.badImage);
   const client: SlackClient = {
     chat: {
       postMessage: record('chat.postMessage', (a) => {
@@ -2720,92 +2720,86 @@ describe('game-commands: 口算擂台', () => {
 });
 
 describe('Slack：看圖猜名人', () => {
-  const photo = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAAEnRFWHRUaXRsZQBUYXlsb3IgU3dpZnT3Np6LAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC', 'base64');
+  const photoUrls = new Map(CELEBRITY_QUESTIONS.map(({ wikidataId }, index) => [
+    wikidataId, `https://res.cloudinary.com/demo/image/upload/v1/gamebuddy-celebrity/${(index + 1).toString(16).padStart(32, '0')}.jpg`,
+  ]));
+  const firstPhoto = photoUrls.get(CELEBRITY_QUESTIONS[0].wikidataId)!;
 
-  function photoGame({ stats, failure }: { stats?: StatsStore; failure?: 'download' | 'upload' | 'display' } = {}) {
-    const { client, calls } = fakeClient({ badImage: failure === 'display' ? 'F1' : undefined });
-    const downloads: string[] = [];
-    const uploads: { file: Buffer; filename: string; title: string }[] = [];
+  function photoGame({ stats, failure }: { stats?: StatsStore; failure?: 'missing' | 'display' } = {}) {
+    const { client, calls } = fakeClient({ badImage: failure === 'display' ? firstPhoto : undefined });
+    const setTimer = vi.fn();
     const host = new GameHost(client, {
       rng: () => 0.99999,
       stats,
-      setTimer: () => undefined,
-      fetchPhoto: async (url) => {
-        downloads.push(String(url));
-        if (failure === 'download') return new Response(null, { status: 404 });
-        return new Response(new Uint8Array(photo));
-      },
-      uploadQuizPhoto: async (args) => {
-        uploads.push(args);
-        if (failure === 'upload') throw new Error('missing_scope');
-        return `F${uploads.length}`;
-      },
+      setTimer,
+      celebrityPhotoUrls: failure === 'missing' ? undefined : photoUrls,
     });
-    return { host, calls, downloads, uploads };
+    return { host, calls, setTimer };
   }
 
-  it.each(['download', 'upload', 'display'] as const)('照片在 %s 階段失敗時，揭曉和取消沿用提示', async (failure) => {
+  it.each(['missing', 'display'] as const)('照片在 %s 階段失敗時，維持作答關閉並讓房主取消', async (failure) => {
     const first = CELEBRITY_QUESTIONS[0];
-    const { url } = first.photo;
-    for (const finish of ['answer Taylor Swift', 'cancel']) {
-      const { host, calls, downloads, uploads } = photoGame({ failure });
-      await host.game('C1', 'U1', 'alice', 'celebrity new');
-      await host.game('C1', 'U1', 'alice', 'celebrity start');
-      const question = calls.at(-1)!;
-      expect(question.args.text).toContain('本題照片暫時無法顯示。');
-      const payload = JSON.stringify(question.args);
-      expect(payload).not.toContain(url);
-      expect(payload).not.toContain(first.photo.source);
-      expect(payload).not.toContain(first.name.en);
-      expect(buttonsOf(question)).toHaveLength(1);
+    const { host, calls, setTimer } = photoGame({ failure });
+    await host.game('C1', 'U1', 'alice', 'celebrity new');
+    await host.game('C1', 'U1', 'alice', 'celebrity start');
+    const error = calls.at(-1)!;
+    expect(error.args.text).toContain('本題照片暫時無法顯示。');
+    expect(buttonsOf(error)).toHaveLength(0);
 
-      await host.game('C1', 'U1', 'alice', `celebrity ${finish}`);
-      const reveal = calls.filter((c) => c.method === 'chat.update').at(-1)!;
-      expect(reveal.args.text).toContain(first.name.en);
-      expect(reveal.args.text).toContain('本題照片暫時無法顯示。');
-      expect(reveal.args.blocks.some((block: any) => block.type === 'image')).toBe(false);
-      expect(downloads).toEqual([url]);
-      expect(uploads).toHaveLength(failure === 'download' ? 0 : 1);
-    }
+    await host.game('C1', 'U1', 'alice', 'celebrity answer Taylor Swift');
+    expect(calls.at(-1)).toMatchObject({ method: 'chat.postEphemeral', args: { user: 'U1' } });
+    expect(host.state('celebrity', 'C1')).toMatchObject({ phase: 'photoFailed', guesses: [], timers: {} });
+    expect(setTimer).not.toHaveBeenCalled();
+    await host.game('C1', 'U1', 'alice', 'celebrity cancel');
+    expect(host.state('celebrity', 'C1')?.phase).toBe('ended');
+    expect(JSON.stringify(calls)).not.toContain(first.photo.source);
+    expect(JSON.stringify(calls)).not.toContain(first.name.en);
   });
 
-  it('等候題目照片時，其他頻道仍可發訊息和開視窗', async () => {
+  it.each(['post', 'cancel'] as const)('照片貼出前同頻道仍可回覆指令，處理 %s 結果', async (outcome) => {
     const { client, calls } = fakeClient();
-    let completeUpload!: (id: string) => void;
-    const stalledUpload = new Promise<string>((resolve) => { completeUpload = resolve; });
-    const uploadQuizPhoto = vi.fn(() => stalledUpload);
+    let finishPost!: () => void;
+    const waitForPost = new Promise<void>((resolve) => { finishPost = resolve; });
+    const postMessage = vi.fn(async (args) => {
+      await waitForPost;
+      return client.chat.postMessage(args);
+    });
     const timers: number[] = [];
     const host = new GameHost(client, {
       rng: () => 0.99999,
-      fetchPhoto: async () => new Response(new Uint8Array(photo)),
-      uploadQuizPhoto,
+      celebrityPhotoUrls: photoUrls,
+      celebrityQuestionChat: { ...client.chat, postMessage },
       setTimer: (_, ms) => void timers.push(ms),
     });
 
     await host.game('C1', 'U1', 'alice', 'celebrity new');
-    await host.game('C2', 'U2', 'bob', 'sameword new');
-    await host.button('ww:join:0', 'C2|join', 'U3', 'charlie');
-    await host.button('ww:join:0', 'C2|join', 'U4', 'dana');
-    await host.game('C2', 'U2', 'bob', 'sameword start');
-    const word = calls.filter((c) => c.args.channel === 'C2').flatMap(buttonsOf)
-      .find((button) => button.action_id.startsWith('ww:sameword:'))!;
     const start = host.game('C1', 'U1', 'alice', 'celebrity start');
-    await vi.waitFor(() => expect(uploadQuizPhoto).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(postMessage).toHaveBeenCalledOnce());
     try {
-      const help = host.game('C2', 'U2', 'bob', 'sameword help');
+      const earlyAnswer = host.game('C1', 'U1', 'alice', 'celebrity answer Taylor Swift');
       await vi.waitFor(() => {
-        expect(calls.at(-1)).toMatchObject({ method: 'chat.postEphemeral', args: { channel: 'C2' } });
+        expect(calls.at(-1)).toMatchObject({
+          method: 'chat.postEphemeral', args: { channel: 'C1', text: expect.stringContaining('題目準備中') },
+        });
       });
-      await help;
-      await host.button(word.action_id, word.value, 'U2', 'bob', 'TRIGGER');
-      expect(calls.at(-1)).toMatchObject({ method: 'views.open', args: { trigger_id: 'TRIGGER' } });
-      expect(timers).not.toContain(25_000);
+      await earlyAnswer;
+      expect(host.state('celebrity', 'C1')).toMatchObject({ phase: 'preparing', guesses: [] });
+      expect(timers).toHaveLength(0);
+      if (outcome === 'cancel') await host.game('C1', 'U1', 'alice', 'celebrity cancel');
     } finally {
-      completeUpload('F1');
+      finishPost();
       await start;
     }
-    expect(calls.at(-1)!.args.blocks).toContainEqual({ type: 'image', slack_file: { id: 'F1' }, alt_text: '本題照片' });
-    expect(timers).toContain(25_000);
+    if (outcome === 'post') {
+      expect(calls.at(-1)!.args.blocks).toContainEqual({ type: 'image', image_url: firstPhoto, alt_text: '本題照片' });
+      expect(host.state('celebrity', 'C1')?.phase).toBe('question');
+      expect(timers).toEqual([25_000]);
+    } else {
+      expect(calls.at(-1)).toMatchObject({ method: 'chat.update', args: { text: '這題已停止收答案。' } });
+      expect(buttonsOf(calls.at(-1)!)).toHaveLength(0);
+      expect(host.state('celebrity', 'C1')?.phase).toBe('ended');
+      expect(timers).toHaveLength(0);
+    }
   });
 
   it('下一題拒絕上一題的視窗，並接受本題的視窗', async () => {
@@ -2842,7 +2836,7 @@ describe('Slack：看圖猜名人', () => {
 
   it('送出圖片和作答視窗，接受別名，揭曉時附來源並記錄多人戰績', async () => {
     const stats = new StatsStore(':memory:');
-    const { host, calls, downloads, uploads } = photoGame({ stats });
+    const { host, calls } = photoGame({ stats });
     const channel = 'C1';
     const command = (user: string, sub: string) => host.game(channel, user, user, `celebrity ${sub}`);
     const state = () => host.state('celebrity', channel)!;
@@ -2864,14 +2858,11 @@ describe('Slack：看圖猜名人', () => {
     const question = calls.at(-1)!;
     expect(question.method).toBe('chat.postMessage');
     expect(question.args.text).toContain('第 1／10 題');
-    expect(downloads).toEqual([first.photo.url]);
-    expect(uploads[0]).toEqual({ file: expect.any(Buffer), filename: 'quiz-photo.png', title: 'Quiz photo' });
-    expect(uploads[0].file.includes(Buffer.from(first.name.en))).toBe(false);
     expect(JSON.stringify(question.args)).not.toContain(first.name.en);
     expect(JSON.stringify(question.args)).not.toContain(first.photo.source);
     expect(JSON.stringify(question.args)).not.toContain(first.photo.url);
     expect(question.args.blocks.filter((block: any) => block.type === 'image')).toEqual([
-      { type: 'image', slack_file: { id: 'F1' }, alt_text: '本題照片' },
+      { type: 'image', image_url: firstPhoto, alt_text: '本題照片' },
     ]);
     const [button] = buttonsOf(question);
     await host.button(button.action_id, button.value, 'U1', 'U1', 'TRIGGER');
@@ -2888,8 +2879,7 @@ describe('Slack：看圖猜名人', () => {
     expect(reveal.args.text).toContain(first.photo.author);
     expect(reveal.args.text).toContain(first.photo.source);
     expect(reveal.args.text).toContain(first.photo.licenseUrl);
-    expect(uploads).toHaveLength(1);
-    expect(reveal.args.blocks).toContainEqual({ type: 'image', slack_file: { id: 'F1' }, alt_text: '本題照片' });
+    expect(reveal.args.blocks).toContainEqual({ type: 'image', image_url: firstPhoto, alt_text: '本題照片' });
     expect(buttonsOf(reveal)).toHaveLength(0);
     await timeout();
     await command('U2', 'answer ＢＥＹＯＮＣＥ');
@@ -2906,5 +2896,8 @@ describe('Slack：看圖猜名人', () => {
     for (const user of ['U1', 'U2']) {
       expect(stats.summary(channel, user)).toEqual([{ kind: 'celebrity', games: 1, wins: 1, best: null }]);
     }
+    await command('U1', 'new');
+    await command('U1', 'start');
+    expect(calls.at(-1)!.args.blocks).toContainEqual({ type: 'image', image_url: firstPhoto, alt_text: '本題照片' });
   });
 });

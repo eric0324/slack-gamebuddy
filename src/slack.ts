@@ -11,7 +11,8 @@ import { tx as wwText, wikiUrl as wwWiki } from './i18n/games/werewolf.js';
 import { formatLeaderboard, formatStats, formatSummary, type StatsStore } from './stats.js';
 import { GAMES, type GameKind, type StateOf } from './games/index.js';
 import { DISCUSSIONS, WIKI, type GameDef } from './games/types.js';
-import { downloadCelebrityPhoto } from './celebrityPhoto.js';
+import { tx as celebrityText } from './i18n/games/celebrity.js';
+import type { CelebrityAction } from './celebrity.js';
 
 type Kind = 'werewolf' | GameKind;
 type Panel = { url?: string; user: string }; // 這次按鈕所在的私下訊息：response_url 和按的人
@@ -35,8 +36,6 @@ export interface SlackClient {
   };
 }
 
-type QuizPhotoUploader = (photo: { file: Buffer; filename: string; title: string }) => Promise<string | undefined>;
-
 export interface HostOptions {
   rng?: Rng;
   gifs?: Partial<Record<GifKey, string[]>>;
@@ -47,8 +46,8 @@ export interface HostOptions {
   crew?: CrewStore; // 星際探險隊的頻道戰役進度
   langs?: LangStore; // 頻道語系；沒給就用記憶體 (測試用)
   checkImage?: (url: string) => Promise<boolean>; // 投稿梗圖時確認網址是圖片
-  fetchPhoto?: typeof fetch;
-  uploadQuizPhoto?: QuizPhotoUploader;
+  celebrityPhotoUrls?: ReadonlyMap<string, string>;
+  celebrityQuestionChat?: Pick<SlackClient['chat'], 'postMessage' | 'update'>;
 }
 
 const postJson = async (url: string, payload: object) => {
@@ -215,11 +214,11 @@ export class GameHost {
   private lobbyTs = new Map<string, string>();
   private boardTs = new Map<string, string>(); // 機密代號的牌桌訊息
   private promptTs = new Map<string, { ref: string; ts: string }>(); // 帶 ref 的頻道 prompt：同一個 ref 就更新同一則
-  private roundPhotos = new Map<string, { ref: string; fileId?: string }>();
   private names = new Map<string, string>();
   private dms = new Map<string, string>(); // user → 私訊頻道
   private wolfChats = new Map<string, { users: string; id: string }>(); // 遊戲頻道 → 狼人多人私訊
   private queues = new Map<string, Promise<void>>();
+  private pendingCelebrityQuestions = new Set<Promise<void>>();
   private rng: Rng;
   private gifs: Partial<Record<GifKey, string[]>>;
   private stats?: StatsStore;
@@ -227,8 +226,8 @@ export class GameHost {
   private crew?: CrewStore;
   private langs: LangStore;
   private checkImage: (url: string) => Promise<boolean>;
-  private fetchPhoto: typeof fetch;
-  private uploadQuizPhoto?: QuizPhotoUploader;
+  private celebrityPhotoUrls: ReadonlyMap<string, string>;
+  private celebrityQuestionChat: NonNullable<HostOptions['celebrityQuestionChat']>;
   private setTimer: (fn: () => void, ms: number) => void;
   private respond: (url: string, payload: object) => Promise<void>;
 
@@ -243,8 +242,8 @@ export class GameHost {
     this.crew = opts.crew;
     this.langs = opts.langs ?? new LangStore(':memory:');
     this.checkImage = opts.checkImage ?? checkImage;
-    this.fetchPhoto = opts.fetchPhoto ?? fetch;
-    this.uploadQuizPhoto = opts.uploadQuizPhoto;
+    this.celebrityPhotoUrls = opts.celebrityPhotoUrls ?? new Map();
+    this.celebrityQuestionChat = opts.celebrityQuestionChat ?? client.chat;
     this.setTimer = opts.setTimer ?? ((fn, ms) => void setTimeout(fn, ms));
     this.respond = opts.respond ?? postJson;
   }
@@ -265,7 +264,7 @@ export class GameHost {
 
   // 等目前排隊中的訊息都送完 (測試用)
   async idle(): Promise<void> {
-    await Promise.all(this.queues.values());
+    await Promise.all([...this.queues.values(), ...this.pendingCelebrityQuestions]);
   }
 
   // 頻道裡正在進行 (還沒結束) 的是哪款遊戲
@@ -478,15 +477,27 @@ export class GameHost {
 
   // 依序送出，避免同一局的訊息順序錯亂
   private deliver(channel: string, events: GameEvent[], kind: Kind = 'werewolf', triggerId?: string, panel?: Panel): Promise<void> {
-    // 開視窗的 trigger_id 只有三秒效期。
-    if (events.length === 1 && events[0].type === 'modal') {
+    // 視窗與已貼出題目的作答計時都需要立即啟動。
+    if (events.length === 1 && (events[0].type === 'modal'
+      || (kind === 'celebrity' && events[0].type === 'startTimer'))) {
       return this.send(channel, events[0], kind, triggerId)
         .catch((err) => console.error('[werewolf] Slack API error', err));
     }
-    return this.enqueue(channel, async () => {
+    const question = events.find((event) => event.type === 'prompt' && event.celebrityPhoto?.opensRound !== undefined);
+    const queued = this.enqueue(channel, async () => {
       const left = panel && { ...panel }; // 只取代一次
-      for (const e of events) await this.send(channel, this.localize(channel, e, kind), kind, triggerId, left);
+      for (const e of events) {
+        if (e !== question) await this.send(channel, this.localize(channel, e, kind), kind, triggerId, left);
+      }
     });
+    if (!question) return queued;
+
+    // Slack 載入題圖期間，同一頻道仍能回覆指令與處理取消。
+    const publishing = queued.then(() => this.send(channel, question, kind))
+      .catch((err) => console.error('[celebrity] Question delivery failed', err))
+      .finally(() => { this.pendingCelebrityQuestions.delete(publishing); });
+    this.pendingCelebrityQuestions.add(publishing);
+    return publishing;
   }
 
   private enqueue(channel: string, send: () => Promise<void>): Promise<void> {
@@ -551,17 +562,44 @@ export class GameHost {
       .catch((err) => (console.error('[werewolf] response_url failed', err), false));
   }
 
-  private async uploadPhoto(sourceUrl: string): Promise<string | undefined> {
-    if (!this.uploadQuizPhoto) return undefined;
+  private async postCelebrityQuestion(
+    channel: string,
+    roundId: number,
+    ref: string,
+    text: string,
+    blocks: unknown[],
+    hasPhoto: boolean,
+  ): Promise<void> {
+    const state = this.state('celebrity', channel);
+    if (state?.phase !== 'preparing' || state.roundId !== roundId) return;
+    const failed: CelebrityAction = { type: 'questionFailed', roundId };
+    if (!hasPhoto) return this.dispatchGame('celebrity', channel, failed);
+
+    let ts: string;
     try {
-      const photo = await downloadCelebrityPhoto(sourceUrl, this.fetchPhoto);
-      const id = await this.uploadQuizPhoto({ ...photo, title: 'Quiz photo' });
-      if (!id) throw new Error('Slack did not return a file ID');
-      return id;
+      const result = await this.celebrityQuestionChat.postMessage({
+        channel, text, blocks, unfurl_links: false, unfurl_media: false,
+      });
+      if (result.ok === false || typeof result.ts !== 'string' || !result.ts) {
+        throw new Error('Slack did not confirm the question message');
+      }
+      ts = result.ts;
     } catch (err) {
-      console.error('[celebrity] photo upload failed', err);
-      return undefined;
+      console.error('[celebrity] Question post failed', err);
+      return this.dispatchGame('celebrity', channel, failed);
     }
+
+    const current = this.state('celebrity', channel);
+    if (current?.phase !== 'preparing' || current.roundId !== roundId) {
+      const closed = celebrityText(state.lang, 'closed');
+      await this.celebrityQuestionChat.update({
+        channel, ts, text: closed, blocks: [{ type: 'section', text: { type: 'mrkdwn', text: closed } }],
+      });
+      return;
+    }
+    this.promptTs.set(channel, { ref, ts });
+    const published: CelebrityAction = { type: 'questionPublished', roundId };
+    return this.dispatchGame('celebrity', channel, published);
   }
 
   private async send(channel: string, event: GameEvent, kind: Kind, triggerId?: string, panel?: Panel) {
@@ -601,34 +639,24 @@ export class GameHost {
         const size = e.perRow ?? elements.length;
         const rows = Array.from({ length: Math.ceil(elements.length / size) }, (_, r) => elements.slice(r * size, r * size + size));
         const actions = rows.map((row) => ({ type: 'actions', elements: row }));
-        const photo = e.uploadedImage;
-        let fileId: string | undefined;
-        if (photo && e.ref) {
-          const savedPhoto = this.roundPhotos.get(channel);
-          if (savedPhoto?.ref === e.ref) {
-            fileId = savedPhoto.fileId;
-          } else if (photo.sourceUrl) {
-            fileId = await this.uploadPhoto(photo.sourceUrl);
-            const current = this.state('celebrity', channel);
-            if (current?.phase !== 'question' || e.ref !== `celebrity:${current.roundId}`) return;
-            this.roundPhotos.set(channel, { ref: e.ref, fileId });
-          }
-        }
+        const photo = e.celebrityPhoto;
+        const imageUrl = photo && this.celebrityPhotoUrls.get(photo.wikidataId);
         const images = [
           ...(e.images ?? []).map((img) => ({ type: 'image', image_url: img.url, alt_text: img.title, title: { type: 'plain_text', text: img.title } })),
-          ...(photo && fileId ? [{ type: 'image', slack_file: { id: fileId }, alt_text: photo.title }] : []),
+          ...(photo && imageUrl ? [{ type: 'image', image_url: imageUrl, alt_text: photo.title }] : []),
         ];
-        const fallback = [e.text, ...(e.images ?? []).map((img) => `${img.title}. ${img.url}`), ...(photo ? [photo.fallback] : [])].join('\n');
-        const text = photo && !fileId ? fallback : e.text;
+        const text = e.text;
         const blocks = [{ type: 'section', text: { type: 'mrkdwn', text } }, ...images, ...actions];
-        // 上傳的題目照片若無法顯示，備援訊息只顯示提示。
+        if (photo?.opensRound !== undefined && e.ref) {
+          return this.postCelebrityQuestion(channel, photo.opensRound, e.ref, text, blocks, Boolean(imageUrl));
+        }
+        const fallback = [text, ...(e.images ?? []).map((img) => `${img.title}. ${img.url}`)].join('\n');
         const withImages = async (send: (text: string, blocks: unknown[]) => Promise<any>) => {
           if (!images.length) return send(text, blocks);
           try {
             return await send(text, blocks);
           } catch (err) {
             console.error('[werewolf] image prompt failed', err);
-            if (photo && e.ref) this.roundPhotos.set(channel, { ref: e.ref });
             return send(fallback, [{ type: 'section', text: { type: 'mrkdwn', text: fallback } }, ...actions]);
           }
         };

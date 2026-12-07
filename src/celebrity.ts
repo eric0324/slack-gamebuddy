@@ -15,7 +15,7 @@ export interface CelebrityState {
   channel: string;
   host: string;
   lang?: Lang;
-  phase: 'lobby' | 'question' | 'reveal' | 'ended';
+  phase: 'lobby' | 'preparing' | 'question' | 'photoFailed' | 'reveal' | 'ended';
   players: { id: string; score: number }[];
   questions: number[];
   round: number;
@@ -32,6 +32,7 @@ type GameAction =
   | { type: 'start'; user: string }
   | { type: 'openAnswer'; user: string; roundId: number }
   | { type: 'answer'; user: string; text: string; roundId?: number }
+  | { type: 'questionPublished' | 'questionFailed'; roundId: number }
   | { type: 'timeout'; id: number };
 export type CelebrityAction = RoomAction | GameAction;
 type Ctx = { s: CelebrityState; events: GameEvent[]; rng: Rng };
@@ -58,10 +59,10 @@ function createLobby(prev: CelebrityState | undefined, host: string, channel: st
 function questionBoard(s: CelebrityState, text: string, open: boolean): GameEvent {
   return {
     type: 'prompt', kind: 'celebrity', audience: 'channel', ref: `celebrity:${s.roundId}`, text,
-    uploadedImage: {
-      ...(open ? { sourceUrl: questionOf(s).photo.url } : {}),
+    celebrityPhoto: {
+      wikidataId: questionOf(s).wikidataId,
       title: tx(s.lang, 'photo'),
-      fallback: tx(s.lang, 'photoUnavailable'),
+      ...(open ? { opensRound: s.roundId } : {}),
     },
     options: open ? [{ value: `answer:${s.roundId}`, label: tx(s.lang, 'answer') }] : [],
   };
@@ -69,16 +70,16 @@ function questionBoard(s: CelebrityState, text: string, open: boolean): GameEven
 
 function nextQuestion(c: Ctx) {
   const { s } = c;
-  s.phase = 'question';
+  s.phase = 'preparing';
   s.round++;
   s.roundId++;
   s.guesses = [];
+  s.timers = {};
   const text = [
     tx(s.lang, 'question', { round: s.round, total: s.questions.length }),
     tx(s.lang, 'instructions', { sec: CELEBRITY_ANSWER_SECONDS }),
   ];
   c.events.push(questionBoard(s, text.join('\n'), true));
-  startTimer(c, CELEBRITY_ANSWER_SECONDS * 1000);
 }
 
 function start(c: Ctx, user: string): boolean {
@@ -146,7 +147,10 @@ function finish(c: Ctx) {
 function canAnswer(c: Ctx, user: string, roundId?: number): boolean {
   const { s } = c;
   if (!isPlayer(s, user)) return reply(c, user, tx(s.lang, 'notPlayer'));
-  if (s.phase !== 'question' || (roundId !== undefined && roundId !== s.roundId)) return reply(c, user, tx(s.lang, 'closed'));
+  if (roundId !== undefined && roundId !== s.roundId) return reply(c, user, tx(s.lang, 'closed'));
+  if (s.phase === 'preparing') return reply(c, user, tx(s.lang, 'preparing'));
+  if (s.phase === 'photoFailed') return reply(c, user, tx(s.lang, 'photoUnavailable'));
+  if (s.phase !== 'question') return reply(c, user, tx(s.lang, 'closed'));
   if (s.guesses.some((guess) => guess.user === user)) return reply(c, user, tx(s.lang, 'alreadyAnswered'));
   return true;
 }
@@ -192,8 +196,18 @@ function handle(c: Ctx, action: GameAction): boolean {
       return true;
     case 'openAnswer': return openAnswer(c, action.user, action.roundId);
     case 'answer': return answer(c, action);
+    case 'questionPublished':
+      if (s.phase !== 'preparing' || s.roundId !== action.roundId) return false;
+      s.phase = 'question';
+      startTimer(c, CELEBRITY_ANSWER_SECONDS * 1000);
+      return true;
+    case 'questionFailed':
+      if (s.phase !== 'preparing' || s.roundId !== action.roundId) return false;
+      s.phase = 'photoFailed';
+      c.events.push({ type: 'announce', text: tx(s.lang, 'photoUnavailable') });
+      return true;
     case 'timeout':
-      if (action.id !== s.timers.phase) return false;
+      if ((s.phase !== 'question' && s.phase !== 'reveal') || action.id !== s.timers.phase) return false;
       if (s.phase === 'question') reveal(c);
       else if (s.round === s.questions.length) finish(c);
       else nextQuestion(c);

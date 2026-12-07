@@ -80,7 +80,6 @@ Rules and commands for every game are in the [wiki](https://github.com/eric0324/
        bot:
          - commands
          - chat:write
-         - files:write
          - im:write
          - mpim:write
          - channels:history
@@ -97,8 +96,6 @@ Rules and commands for every game are in the [wiki](https://github.com/eric0324/
 
 2. **Basic Information → App-Level Tokens**: press **Generate Token and Scopes**, add the `connections:write` scope and generate a token starting with `xapp-`
 3. **Install App**: install it to your workspace and copy the Bot User OAuth Token starting with `xoxb-`
-
-   Guess the Celebrity uses `files:write` to upload question photos to Slack. For an existing installation, add the bot scope under **OAuth & Permissions** and reinstall the app.
 
 4. Create `.env` in the project root:
 
@@ -122,6 +119,17 @@ Stats are stored in `data/stats.db` (SQLite); set the `STATS_DB` environment var
 The language for channels that haven't run `/game lang` is set by `DEFAULT_LANG` in `.env` (`en` or `zh-TW`; defaults to `en`). When the bot first starts with this setting, channels that already have game history (stats, submitted memes or The Crew progress) are kept in Traditional Chinese, so existing channels don't suddenly switch languages.
 
 Finally, invite the bot to the channel you want to play in (`/invite @gamebuddy`) and type `/game` to see the games.
+
+### Publish Guess the Celebrity photos
+
+Set `CLOUDINARY_URL` in your local `.env`, or set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` separately. The publishing command downloads the Commons images, strips metadata, and uploads them under anonymous IDs. Re-running it reuses the IDs for unchanged photos.
+
+```sh
+npm run publish:celebrity -- --sample   # publish one photo and print its URL for testing
+npm run publish:celebrity               # publish all 200 photos and write the manifest
+```
+
+Place the generated private manifest at `data/celebrity-photos.json` on the bot host, or set `CELEBRITY_PHOTO_MANIFEST` to its path. The bot reads the manifest on startup and posts the public Cloudinary URLs in ordinary Slack image blocks. The publishing credentials are used by the publishing command.
 
 ## Deploy to Google Cloud (free e2-micro)
 
