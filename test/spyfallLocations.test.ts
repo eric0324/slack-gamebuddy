@@ -31,4 +31,12 @@ describe('spyfall/setup: 地點庫', () => {
       for (const l of LOCATIONS) expect(line, `${line} 含有 ${l.name}`).not.toContain(l.name);
     }
   });
+
+  it.each([
+    ['宜蘭傳藝中心', '手寫程式碼的前工程師', 'Yilan Traditional Arts Center', 'Ex-Engineer Who Handwrites Code'],
+    ['軟體公司辦公室', '產出 AI 垃圾的裝忙同事', 'Software Company Office', 'Busy-Looking Coworker Churning Out AI Slop'],
+  ])('中英文地點庫都有 %s，角色裡有 %s', (zh, zhRole, en, enRole) => {
+    expect(LOCATIONS.find((l) => l.name === zh)?.roles).toContain(zhRole);
+    expect(LOCATIONS_EN.find((l) => l.name === en)?.roles).toContain(enRole);
+  });
 });
